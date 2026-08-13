@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace LoopFlow.Models
 {
-    public class DbInitializer : CreateDatabaseIfNotExists<ApplicationDbContext>
+    public class DbInitializer : DropCreateDatabaseIfModelChanges<ApplicationDbContext>
     {
         protected override void Seed(ApplicationDbContext context)
         {
