@@ -17,33 +17,33 @@ namespace LoopFlow.Services
             _loopApi = loopApi;
         }
 
-        public async Task<SweepHistory> ProcessIncomingSalesCollectionAsync(int buyerId, decimal saleAmount)
+        public async Task<SweepHistory> ProcessIncomingSalesCollectionAsync(int merchantId, decimal saleAmount)
         {
-            var buyer = await _db.Buyers
+            var merchant = await _db.Merchants // Renamed from Buyers
                 .Include(b => b.CreditLimit)
                 .Include(b => b.SweepConfiguration)
                 .Include(b => b.User)
-                .FirstOrDefaultAsync(b => b.Id == buyerId);
+                .FirstOrDefaultAsync(b => b.Id == merchantId);
 
-            if (buyer == null || buyer.CreditLimit == null || buyer.CreditLimit.UsedCredit <= 0)
+            if (merchant == null || merchant.CreditLimit == null || merchant.CreditLimit.UsedCredit <= 0)
                 return null;
 
-            var sweepPct = buyer.SweepConfiguration != null ? buyer.SweepConfiguration.FixedPercentage ?? buyer.CreditLimit.SweepPercentage : buyer.CreditLimit.SweepPercentage;
-            var sweepAmount = Math.Min(saleAmount * (sweepPct / 100.00m), buyer.CreditLimit.UsedCredit);
+            var sweepPct = merchant.SweepConfiguration != null ? merchant.SweepConfiguration.FixedPercentage ?? merchant.CreditLimit.SweepPercentage : merchant.CreditLimit.SweepPercentage;
+            var sweepAmount = Math.Min(saleAmount * (sweepPct / 100.00m), merchant.CreditLimit.UsedCredit);
 
             if (sweepAmount <= 0) return null;
 
-            var loanBalBefore = buyer.CreditLimit.UsedCredit;
-            buyer.CreditLimit.UsedCredit -= sweepAmount;
-            buyer.CreditLimit.AvailableCredit += sweepAmount;
-            var loanBalAfter = buyer.CreditLimit.UsedCredit;
+            var loanBalBefore = merchant.CreditLimit.UsedCredit;
+            merchant.CreditLimit.UsedCredit -= sweepAmount;
+            merchant.CreditLimit.AvailableCredit += sweepAmount;
+            var loanBalAfter = merchant.CreditLimit.UsedCredit;
 
-            var loopRef = await _loopApi.SendMoneyDisbursementAsync("LOOP-BANK-REPAYMENT", sweepAmount, "SWEEP-" + buyer.BuyerCode);
+            var loopRef = await _loopApi.SendMoneyDisbursementAsync("LOOP-BANK-REPAYMENT", sweepAmount, "SWEEP-" + merchant.MerchantCode);
 
             // Add Loan Transaction
             var loanTxn = new LoanTransaction
             {
-                BuyerId = buyer.Id,
+                MerchantId = merchant.Id, // Renamed from BuyerId
                 TransactionType = "Sweep",
                 Amount = sweepAmount,
                 PrincipalAmount = sweepAmount * 0.95m,
@@ -59,7 +59,7 @@ namespace LoopFlow.Services
             // Add Sweep History
             var sweepHist = new SweepHistory
             {
-                BuyerId = buyer.Id,
+                MerchantId = merchant.Id, // Renamed from BuyerId
                 SweepAmount = sweepAmount,
                 SweepPercentage = sweepPct,
                 BalanceBefore = saleAmount,

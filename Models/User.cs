@@ -30,7 +30,7 @@ namespace LoopFlow.Models
 
         [Required]
         [StringLength(50)]
-        public string Role { get; set; } // 'Buyer', 'Supplier', 'Admin', 'Financier'
+        public string Role { get; set; } // 'Merchant', 'Supplier', 'Admin', 'Financier'
 
         [Required]
         public string PasswordHash { get; set; }
@@ -51,7 +51,7 @@ namespace LoopFlow.Models
 
         // Navigation Properties
         public virtual LoopAccount LoopAccount { get; set; }
-        public virtual Buyer BuyerProfile { get; set; }
+        public virtual Merchant MerchantProfile { get; set; } // Changed from Buyer
         public virtual Supplier SupplierProfile { get; set; }
     }
 }

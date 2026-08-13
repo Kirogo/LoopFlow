@@ -17,10 +17,10 @@ namespace LoopFlow.Models
         [ForeignKey("OrderId")]
         public virtual PurchaseOrder Order { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; } // Changed from Buyer
 
         [Column(TypeName = "decimal")]
         public decimal TotalAmount { get; set; }
@@ -32,7 +32,7 @@ namespace LoopFlow.Models
 
         [Required]
         [StringLength(50)]
-        public string Status { get; set; } = "Pending"; // Pending, Approved, Rejected, Expired
+        public string Status { get; set; } = "Pending";
 
         public DateTime? ApprovedDate { get; set; }
         public DateTime? RejectedDate { get; set; }

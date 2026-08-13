@@ -4,24 +4,23 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LoopFlow.Models
 {
-    // TABLE 12: SweepHistory
-    [Table("SweepHistory")]
+    [Table("SweepHistories")]
     public class SweepHistory
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; }
 
         [Column(TypeName = "decimal")]
         public decimal SweepAmount { get; set; }
 
         [Column(TypeName = "decimal")]
-        public decimal SweepPercentage { get; set; } = 30.00m;
+        public decimal SweepPercentage { get; set; }
 
         [Column(TypeName = "decimal")]
         public decimal BalanceBefore { get; set; }
@@ -37,12 +36,11 @@ namespace LoopFlow.Models
 
         [Required]
         [StringLength(50)]
-        public string Status { get; set; } = "Completed";
+        public string Status { get; set; } = "Pending";
 
         [StringLength(100)]
         public string TransactionReference { get; set; }
 
-        public string ErrorMessage { get; set; }
         public DateTime SweepDate { get; set; } = DateTime.UtcNow;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }

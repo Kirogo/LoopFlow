@@ -1,26 +1,26 @@
-@model System.Collections.Generic.List<LoopFlow.Models.Buyer>
+@model System.Collections.Generic.List<LoopFlow.Models.Merchant>
 @{
     ViewBag.Title = "LOOP Bank Risk & Portfolio";
     Layout = "~/Views/Shared/_Layout_Financier.cshtml";
     var loans = ViewBag.Loans as System.Collections.Generic.List<LoopFlow.Models.LoanTransaction> ?? new System.Collections.Generic.List<LoopFlow.Models.LoanTransaction>();
-    var totalBuyers = Model?.Count ?? 0;
+    var totalMerchants = Model?.Count ?? 0;
     var totalCreditLimit = Model?.Sum(b => b.CreditLimit?.TotalCreditLimit ?? 0) ?? 0;
     var totalOutstanding = Model?.Sum(b => b.CreditLimit?.UsedCredit ?? 0) ?? 0;
     var totalLoans = loans.Count;
 
-    // Calculate average credit score safely (handling null or string values)
+    // Calculate average credit score safely
     var avgCreditScore = 0;
     if (Model != null && Model.Any())
     {
-        var scores = Model.Where(b => b.CreditScore > 0).Select(b => b.CreditScore);
+        var scores = Model.Where(b => b.CreditScore.HasValue && b.CreditScore.Value > 0).Select(b => b.CreditScore.Value);
         if (scores.Any())
         {
             avgCreditScore = (int)scores.Average();
         }
     }
 
-    // Calculate high risk buyers (credit score < 60)
-    var highRiskBuyers = Model?.Count(b => b.CreditScore < 60) ?? 0;
+    // Calculate high risk merchants (credit score < 60)
+    var highRiskMerchants = Model?.Count(b => b.CreditScore.HasValue && b.CreditScore.Value < 60) ?? 0;
 }
 
 <div class="px-4 py-3 financier-dashboard">
@@ -38,12 +38,12 @@
 
     <!-- STATISTICS CARDS ROW - 4 Cards -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-        <!-- Total Buyers -->
+        <!-- Total Merchants -->
         <div class="stat-card">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="stat-label">Total Buyers</p>
-                    <p class="stat-number">@totalBuyers</p>
+                    <p class="stat-label">Total Merchants</p>
+                    <p class="stat-number">@totalMerchants</p>
                 </div>
                 <div class="stat-icon" style="background: #dbeafe; color: #2563eb;">
                     <i class="bi bi-people"></i>
@@ -89,14 +89,14 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="stat-label">High Risk Alerts</p>
-                    <p class="stat-number" style="color: #dc2626;">@highRiskBuyers</p>
+                    <p class="stat-number" style="color: #dc2626;">@highRiskMerchants</p>
                 </div>
                 <div class="stat-icon" style="background: #fce4ec; color: #dc2626;">
                     <i class="bi bi-exclamation-triangle"></i>
                 </div>
             </div>
             <div class="flex items-center gap-2 mt-1">
-                <span class="text-[10px] text-red-600 font-medium"><i class="bi bi-arrow-up"></i> @(highRiskBuyers > 0 ? "Needs attention" : "All clear")</span>
+                <span class="text-[10px] text-red-600 font-medium"><i class="bi bi-arrow-up"></i> @(highRiskMerchants > 0 ? "Needs attention" : "All clear")</span>
                 <span class="text-[9px] text-gray-400">score below 60</span>
             </div>
         </div>
@@ -108,18 +108,18 @@
         <!-- LEFT PANEL (Cols 1 to 8) -->
         <div class="col-span-12 lg:col-span-8 space-y-3">
 
-            <!-- Buyer Risk Cards -->
+            <!-- Merchant Risk Cards -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                @foreach (var buyer in Model.Take(4))
+                @foreach (var merchant in Model.Take(4))
                 {
                     <div class="buyer-risk-card">
                         <div class="flex justify-between items-start mb-2">
                             <div>
-                                <h4 class="font-bold text-gray-800 text-sm">@(buyer.User != null ? buyer.User.FullName : "Buyer")</h4>
-                                <p class="text-[10px] text-gray-500">@buyer.BusinessCategory | Code: <span class="font-mono">@buyer.BuyerCode</span></p>
+                                <h4 class="font-bold text-gray-800 text-sm">@(merchant.User != null ? merchant.User.FullName : "Merchant")</h4>
+                                <p class="text-[10px] text-gray-500">@merchant.BusinessCategory | Code: <span class="font-mono">@merchant.MerchantCode</span></p>
                             </div>
                             @{
-                                var score = buyer.CreditScore;
+                                var score = merchant.CreditScore ?? 0;
                                 var scoreClass = score >= 80 ? "high" : score >= 60 ? "medium" : "low";
                             }
                             <span class="credit-score @scoreClass">
@@ -130,11 +130,11 @@
                         <div class="grid grid-cols-3 gap-2">
                             <div class="metric-box">
                                 <span class="metric-label">Credit Limit</span>
-                                <strong class="metric-value text-blue-600">KES @string.Format("{0:N0}", buyer.CreditLimit?.TotalCreditLimit ?? 0)</strong>
+                                <strong class="metric-value text-blue-600">KES @string.Format("{0:N0}", merchant.CreditLimit?.TotalCreditLimit ?? 0)</strong>
                             </div>
                             <div class="metric-box">
                                 <span class="metric-label">Outstanding</span>
-                                <strong class="metric-value text-amber-600">KES @string.Format("{0:N0}", buyer.CreditLimit?.UsedCredit ?? 0)</strong>
+                                <strong class="metric-value text-amber-600">KES @string.Format("{0:N0}", merchant.CreditLimit?.UsedCredit ?? 0)</strong>
                             </div>
                             <div class="metric-box">
                                 <span class="metric-label">Sweep</span>
@@ -159,7 +159,7 @@
                         <thead>
                             <tr>
                                 <th>Timestamp</th>
-                                <th>Buyer Name</th>
+                                <th>Merchant Name</th>
                                 <th>Transaction Type</th>
                                 <th>Amount</th>
                                 <th>Balance Before</th>
@@ -174,7 +174,7 @@
                                 {
                                     <tr>
                                         <td class="text-[10px] text-gray-500">@l.CreatedAt.ToString("g")</td>
-                                        <td class="text-xs font-medium text-gray-800">@(l.Buyer != null && l.Buyer.User != null ? l.Buyer.User.FullName : "")</td>
+                                        <td class="text-xs font-medium text-gray-800">@(l.Merchant != null && l.Merchant.User != null ? l.Merchant.User.FullName : "")</td>
                                         <td>
                                             @if (l.TransactionType == "Disbursement")
                                             {
@@ -211,11 +211,11 @@
             <div class="quick-actions-card">
                 <h5 class="font-bold text-gray-800 text-xs mb-2">Quick Actions</h5>
                 <div class="grid grid-cols-2 gap-2">
-                    <button class="quick-action-btn" onclick="window.location.href='@Url.Action("Buyers", "Financier")'">
+                    <button class="quick-action-btn" onclick="window.location.href='@Url.Action("Merchants", "Financier")'">
                         <div class="quick-action-icon" style="background: #dbeafe; color: #2563eb;">
                             <i class="bi bi-people"></i>
                         </div>
-                        <span class="quick-action-label">View Buyers</span>
+                        <span class="quick-action-label">View Merchants</span>
                     </button>
                     <button class="quick-action-btn" onclick="window.location.href='@Url.Action("Loans", "Financier")'">
                         <div class="quick-action-icon" style="background: #d1fae5; color: #059669;">
@@ -249,8 +249,8 @@
                         </span>
                     </div>
                     <div class="summary-item">
-                        <span class="summary-label">Active Buyers</span>
-                        <span class="summary-value text-blue-600">@totalBuyers</span>
+                        <span class="summary-label">Active Merchants</span>
+                        <span class="summary-value text-blue-600">@totalMerchants</span>
                     </div>
                     <div class="summary-item">
                         <span class="summary-label">Avg Credit Score</span>

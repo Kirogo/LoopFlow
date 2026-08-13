@@ -1,7 +1,7 @@
-@model LoopFlow.Models.Buyer
+@model LoopFlow.Models.Merchant
 @{
-    ViewBag.Title = "Buyer Portal & Wallet";
-    Layout = null; // Remove the layout to exclude the navbar
+    ViewBag.Title = "Merchant Portal & Wallet";
+    Layout = null;
     var wallet = ViewBag.Wallet as LoopFlow.Models.LoopAccount;
 }
 
@@ -10,7 +10,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    <title>LOOP FLOW</title>
+    <title>LOOP FLOW - Merchant Dashboard</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="~/Content/site.css" />
@@ -39,7 +39,7 @@
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
                 </svg>
-                <span class="nav-label">Merchant-Brain</span>
+                <span class="nav-label">Forecast</span>
             </div>
             <div class="nav-item" data-tab="profile">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -55,15 +55,15 @@
             <!-- HOME TAB -->
             <div class="tab-content active" id="home-tab">
 
-                <!-- Custom Buyer Header -->
+                <!-- Custom Merchant Header -->
                 <div class="buyer-header">
                     <div class="buyer-header-left">
                         <div class="buyer-avatar">
-                            <span>@(Model.User?.FullName?.FirstOrDefault() ?? 'W')</span>
+                            <span>@(Model.User?.FullName?.FirstOrDefault() ?? 'M')</span>
                         </div>
                         <div class="buyer-greeting">
                             <span class="greeting-label">Welcome,</span>
-                            <span class="greeting-name">@(Model.User != null ? Model.User.FullName : "Joy Wambui")</span>
+                            <span class="greeting-name">@(Model.User != null ? Model.User.FullName : "Merchant")</span>
                             <span class="greeting-badge">@Model.BusinessCategory</span>
                         </div>
                     </div>
@@ -87,10 +87,10 @@
                 <div class="slide-menu" id="slideMenu">
                     <div class="slide-menu-header">
                         <div class="slide-menu-user">
-                            <div class="user-avatar-lg">@(Model.User?.FullName?.FirstOrDefault() ?? 'W')</div>
+                            <div class="user-avatar-lg">@(Model.User?.FullName?.FirstOrDefault() ?? 'M')</div>
                             <div class="user-info">
-                                <p class="user-name-sm">@(Model.User != null ? Model.User.FullName : "Wanjiku Farmer Co-op")</p>
-                                <span class="user-role">Buyer</span>
+                                <p class="user-name-sm">@(Model.User != null ? Model.User.FullName : "Merchant")</p>
+                                <span class="user-role">Merchant</span>
                             </div>
                         </div>
                         <button class="close-menu-btn" id="closeMenu">
@@ -104,7 +104,7 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z" /></svg>
                             Dashboard
                         </a>
-                        <a href="#" class="menu-item">
+                        <a href="@Url.Action("CreateRequest", "Merchant")" class="menu-item">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4" /></svg>
                             New Order
                         </a>
@@ -139,7 +139,7 @@
                         <div class="account-details">
                             <div class="detail-item">
                                 <span class="detail-label">Account Name</span>
-                                <span class="detail-value">@(Model.User != null ? Model.User.FullName : "Wema Hardware")</span>
+                                <span class="detail-value">@(Model.User != null ? Model.User.FullName : "Merchant Business")</span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">Account Number</span>
@@ -169,7 +169,7 @@
 
                 <!-- Quick Actions -->
                 <div class="quick-actions">
-                    <button class="quick-action-btn">
+                    <button class="quick-action-btn" onclick="window.location.href='@Url.Action("CreateRequest", "Merchant")'">
                         <div class="quick-action-icon" style="background: #fce4ec; color: #dc2626;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 4v16m8-8H4" />
@@ -264,7 +264,7 @@
             <div class="tab-content" id="orders-tab">
                 <div class="orders-header">
                     <h2 class="orders-title">Orders & Transactions</h2>
-                    <button class="new-order-btn" onclick="window.location.href='@Url.Action("CreateRequest", "Buyer")'">
+                    <button class="new-order-btn" onclick="window.location.href='@Url.Action("CreateRequest", "Merchant")'">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 4v16m8-8H4" />
                         </svg>
@@ -272,7 +272,7 @@
                     </button>
                 </div>
 
-                <!-- Credit Limit Card (Moved to Orders section) -->
+                <!-- Credit Limit Card -->
                 <div class="credit-card">
                     <div class="credit-header">
                         <div class="credit-title">
@@ -294,7 +294,6 @@
                             <span>Limit: KES @string.Format("{0:N0}", totalLim)</span>
                         </div>
                     </div>
-                    <!-- Removed the Request Financing button -->
                 </div>
 
                 <!-- Orders/Transactions Tabs -->
@@ -569,7 +568,7 @@
 
                 <!-- Action Buttons -->
                 <div class="forecast-actions-grid">
-                    <button class="forecast-action-btn primary" onclick="window.location.href='@Url.Action("CreateRequest", "Buyer")'">
+                    <button class="forecast-action-btn primary" onclick="window.location.href='@Url.Action("CreateRequest", "Merchant")'">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4" /></svg>
                         Finance This Gap
                     </button>
@@ -583,10 +582,10 @@
             <!-- PROFILE TAB -->
             <div class="tab-content" id="profile-tab">
                 <div class="profile-header">
-                    <div class="profile-avatar-large">@(Model.User?.FullName?.FirstOrDefault() ?? 'W')</div>
-                    <h2 class="profile-name">@(Model.User != null ? Model.User.FullName : "Wanjiku Farmer Co-op")</h2>
-                    <span class="profile-role">Buyer</span>
-                    <span class="profile-code">Code: @Model.BuyerCode</span>
+                    <div class="profile-avatar-large">@(Model.User?.FullName?.FirstOrDefault() ?? 'M')</div>
+                    <h2 class="profile-name">@(Model.User != null ? Model.User.FullName : "Merchant")</h2>
+                    <span class="profile-role">Merchant</span>
+                    <span class="profile-code">Code: @Model.MerchantCode</span>
                 </div>
                 <div class="profile-details">
                     <div class="profile-detail-item">

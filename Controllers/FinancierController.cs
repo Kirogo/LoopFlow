@@ -12,20 +12,20 @@ namespace LoopFlow.Controllers
 
         public async Task<ActionResult> Index()
         {
-            var buyers = await _db.Buyers
+            var merchants = await _db.Merchants // Renamed from Buyers
                 .Include(b => b.User)
                 .Include(b => b.CreditLimit)
                 .Include(b => b.LoanTransactions)
                 .ToListAsync();
 
             var loans = await _db.LoanTransactions
-                .Include(l => l.Buyer)
-                .Include(l => l.Buyer.User)
+                .Include(l => l.Merchant) // Renamed from Buyer
+                .Include(l => l.Merchant.User) // Renamed from Buyer.User
                 .OrderByDescending(l => l.CreatedAt)
                 .ToListAsync();
 
             ViewBag.Loans = loans;
-            return View(buyers);
+            return View(merchants);
         }
 
         public async Task<ActionResult> TrustChain()

@@ -4,36 +4,40 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LoopFlow.Models
 {
-    // TABLE 13: DelinquencyMonitoring
-    [Table("DelinquencyMonitoring")]
+    [Table("DelinquencyMonitorings")]
     public class DelinquencyMonitoring
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; }
 
-        public int? LoanTransactionId { get; set; }
+        public int DaysOverdue { get; set; }
 
-        [ForeignKey("LoanTransactionId")]
-        public virtual LoanTransaction LoanTransaction { get; set; }
+        [Column(TypeName = "decimal")]
+        public decimal OutstandingAmount { get; set; }
 
-        public int DaysPastDue { get; set; } = 0;
+        [Column(TypeName = "decimal")]
+        public decimal InterestAccrued { get; set; }
+
+        [Column(TypeName = "decimal")]
+        public decimal PenaltyCharges { get; set; }
 
         [Required]
         [StringLength(50)]
-        public string DelinquencyStage { get; set; } = "Stage0";
+        public string Status { get; set; } = "Active"; // Active, Paid, WrittenOff
 
-        public bool IsNonPerforming { get; set; } = false;
-        public DateTime? LastActionDate { get; set; }
-        public string CollectionsNotes { get; set; }
+        [StringLength(20)]
+        public string RiskCategory { get; set; } // Low, Medium, High, Critical
 
-        [StringLength(50)]
-        public string RecoveryStatus { get; set; }
+        public DateTime? LastPaymentDate { get; set; }
+        public DateTime? NextFollowUpDate { get; set; }
+
+        public string Notes { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

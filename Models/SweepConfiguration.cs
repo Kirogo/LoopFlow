@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LoopFlow.Models
 {
-    // TABLE 11: SweepConfigurations
     [Table("SweepConfigurations")]
     public class SweepConfiguration
     {
@@ -12,42 +11,22 @@ namespace LoopFlow.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
-
-        [Required]
-        [StringLength(50)]
-        public string SweepType { get; set; } = "Fixed";
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; }
 
         [Column(TypeName = "decimal")]
         public decimal? FixedPercentage { get; set; } = 30.00m;
 
         [Column(TypeName = "decimal")]
-        public decimal MinimumBalance { get; set; } = 1000.00m;
+        public decimal? MinimumBalanceThreshold { get; set; } = 100.00m;
 
         [Column(TypeName = "decimal")]
-        public decimal? Tier1Threshold { get; set; }
-
-        [Column(TypeName = "decimal")]
-        public decimal? Tier1Percentage { get; set; }
-
-        [Column(TypeName = "decimal")]
-        public decimal? Tier2Threshold { get; set; }
-
-        [Column(TypeName = "decimal")]
-        public decimal? Tier2Percentage { get; set; }
-
-        [Column(TypeName = "decimal")]
-        public decimal? Tier3Percentage { get; set; }
-
-        [Required]
-        [StringLength(50)]
-        public string SweepFrequency { get; set; } = "Daily";
+        public decimal? MaximumSweepAmount { get; set; } = 1000000.00m;
 
         public bool IsActive { get; set; } = true;
-        public DateTime? LastSweepDate { get; set; }
+        public string Notes { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

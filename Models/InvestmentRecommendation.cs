@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LoopFlow.Models
 {
-    // TABLE 17: InvestmentRecommendations
     [Table("InvestmentRecommendations")]
     public class InvestmentRecommendation
     {
@@ -12,47 +11,40 @@ namespace LoopFlow.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; }
 
         [Required]
         [StringLength(50)]
-        public string ProductType { get; set; } = "MMF";
+        public string InvestmentType { get; set; } // Changed from ProductType (MMF, FixedDeposit, TreasuryBill, Bond)
 
-        [Required]
-        [StringLength(255)]
-        public string ProductName { get; set; } = "NCBA Loop High-Yield MMF";
+        [StringLength(100)]
+        public string ProductName { get; set; }
 
         [Column(TypeName = "decimal")]
-        public decimal Amount { get; set; }
+        public decimal RecommendedAmount { get; set; } // Changed from Amount
 
         [Column(TypeName = "decimal")]
-        public decimal Rate { get; set; } = 11.50m;
+        public decimal InterestRate { get; set; } // Changed from Rate
 
-        [Required]
-        [StringLength(50)]
-        public string Tenor { get; set; } = "30 days";
+        public int TermDays { get; set; } // Changed from Tenor
 
-        [Required]
-        [StringLength(50)]
-        public string Liquidity { get; set; } = "High";
+        [StringLength(20)]
+        public string Liquidity { get; set; } // High, Medium, Low
 
         [Required]
         [StringLength(20)]
-        public string RiskLevel { get; set; } = "Low";
+        public string RiskLevel { get; set; } // Low, Medium, High
 
-        [Required]
-        public string Explanation { get; set; }
-
-        [Required]
         [StringLength(50)]
         public string Status { get; set; } = "Pending";
 
-        public DateTime? AcceptedDate { get; set; }
-        public DateTime? RejectedDate { get; set; }
-        public DateTime ExpiryDate { get; set; } = DateTime.UtcNow.AddDays(7);
+        public DateTime? RecommendationDate { get; set; } = DateTime.UtcNow;
+        public DateTime? ExpiryDate { get; set; }
+
+        public string Notes { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

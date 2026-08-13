@@ -1,68 +1,784 @@
 @{
-    ViewBag.Title = "Create B2B Financing Request";
-    var buyer = ViewBag.Buyer as LoopFlow.Models.Buyer;
+    ViewBag.Title = "Create Order";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var merchant = ViewBag.Merchant as LoopFlow.Models.Merchant;
     var suppliers = ViewBag.Suppliers as System.Collections.Generic.List<LoopFlow.Models.Supplier> ?? new System.Collections.Generic.List<LoopFlow.Models.Supplier>();
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="glass-card p-5">
-            <h2 class="fw-bold mb-2"><i class="bi bi-plus-circle text-info me-2"></i> Buyer-Initiated Financing Request</h2>
-            <p class="text-muted mb-4">Create a purchase bundle from multiple suppliers. If your current credit line requires partner approval, this request will be sent in real-time to your suppliers for instant digital sign-off.</p>
+<style>
+    /* Create Order Page Styles */
+    .create-order-page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 16px 0;
+    }
 
-            @using (Html.BeginForm("CreateRequest", "Buyer", FormMethod.Post))
-            {
-                <div class="card bg-dark border-secondary p-4 mb-4">
-                    <h5 class="fw-bold text-info mb-3"><i class="bi bi-box-seam me-2"></i> Supplier Item #1</h5>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label text-muted small">Select Primary Supplier</label>
-                            <select name="supplier1Id" class="form-select bg-dark text-white border-secondary" required>
-                                @foreach (var s in suppliers)
-                                {
-                                    <option value="@s.Id">@(s.User != null ? s.User.BusinessName : s.SupplierCode) (@s.SupplierCode) - @s.BusinessCategory</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label text-muted small">Split Amount (KES)</label>
-                            <input type="number" name="amount1" class="form-control bg-dark text-white border-secondary" value="300000" required />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="form-label text-muted small">Item Description & Specifications</label>
-                            <input type="text" name="desc1" class="form-control bg-dark text-white border-secondary" value="Hybrid Maize Seed - 1,000 Bags" required />
-                        </div>
-                    </div>
-                </div>
+        .create-order-page .page-header {
+            margin-bottom: 24px;
+        }
 
-                <div class="card bg-dark border-secondary p-4 mb-4">
-                    <h5 class="fw-bold text-info mb-3"><i class="bi bi-box-seam me-2"></i> Supplier Item #2 (Multi-Party Split)</h5>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label text-muted small">Select Secondary Supplier</label>
-                            <select name="supplier2Id" class="form-select bg-dark text-white border-secondary" required>
-                                @foreach (var s in suppliers)
-                                {
-                                    <option value="@s.Id" selected="@(s == suppliers.LastOrDefault())">@(s.User != null ? s.User.BusinessName : s.SupplierCode) (@s.SupplierCode) - @s.BusinessCategory</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label text-muted small">Split Amount (KES)</label>
-                            <input type="number" name="amount2" class="form-control bg-dark text-white border-secondary" value="200000" required />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="form-label text-muted small">Item Description & Specifications</label>
-                            <input type="text" name="desc2" class="form-control bg-dark text-white border-secondary" value="CAN Fertilizer - 500 Bags" required />
-                        </div>
-                    </div>
-                </div>
+        .create-order-page .page-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin: 0 0 4px 0;
+            font-family: 'Century Gothic', sans-serif;
+        }
 
-                <div class="d-flex justify-content-between align-items-center">
-                    <a href="@Url.Action("Index", "Buyer")" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-loop btn-lg"><i class="bi bi-send me-1"></i> Submit Request for Supplier Approval</button>
-                </div>
+        .create-order-page .page-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin: 0;
+            font-family: 'Century Gothic', sans-serif;
+        }
+
+        .create-order-page .order-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            transition: all 0.2s ease;
+        }
+
+            .create-order-page .order-card:hover {
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
             }
-        </div>
+
+            .create-order-page .order-card .card-title {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 14px;
+                font-weight: 700;
+                color: #1a1a1a;
+                margin: 0 0 16px 0;
+                font-family: 'Century Gothic', sans-serif;
+            }
+
+                .create-order-page .order-card .card-title .badge-number {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background: #ff5f00;
+                    color: white;
+                    font-size: 11px;
+                    font-weight: 700;
+                }
+
+        .create-order-page .form-group {
+            margin-bottom: 14px;
+        }
+
+        .create-order-page .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 4px;
+            font-family: 'Century Gothic', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+            .create-order-page .form-label .required {
+                color: #dc2626;
+                margin-left: 2px;
+            }
+
+        .create-order-page .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'Century Gothic', sans-serif;
+            color: #1a1a1a;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+            -webkit-appearance: none;
+            outline: none;
+        }
+
+            .create-order-page .form-control:focus {
+                border-color: #ff5f00;
+                background: #ffffff;
+                box-shadow: 0 0 0 3px rgba(255, 95, 0, 0.12);
+            }
+
+            .create-order-page .form-control::placeholder {
+                color: #9aa0a6;
+            }
+
+        .create-order-page .form-control-sm {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .create-order-page select.form-control {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a5568' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .create-order-page .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .create-order-page .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .create-order-page .supplier-item-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+            .create-order-page .supplier-item-card:hover {
+                background: #f1f3f5;
+            }
+
+            .create-order-page .supplier-item-card .supplier-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 12px;
+            }
+
+            .create-order-page .supplier-item-card .supplier-number {
+                font-size: 11px;
+                font-weight: 700;
+                color: #ff5f00;
+                font-family: 'Century Gothic', sans-serif;
+            }
+
+            .create-order-page .supplier-item-card .remove-btn {
+                background: none;
+                border: none;
+                color: #9aa0a6;
+                cursor: pointer;
+                font-size: 14px;
+                padding: 4px;
+                transition: all 0.15s ease;
+                font-family: 'Century Gothic', sans-serif;
+            }
+
+                .create-order-page .supplier-item-card .remove-btn:hover {
+                    color: #dc2626;
+                }
+
+        .create-order-page .summary-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .create-order-page .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+            font-family: 'Century Gothic', sans-serif;
+        }
+
+            .create-order-page .summary-row.total {
+                border-top: 2px solid #e5e7eb;
+                padding-top: 12px;
+                margin-top: 4px;
+                font-weight: 700;
+                font-size: 16px;
+            }
+
+            .create-order-page .summary-row .label {
+                color: #6b7280;
+            }
+
+            .create-order-page .summary-row .value {
+                color: #1a1a1a;
+                font-weight: 600;
+            }
+
+            .create-order-page .summary-row.total .value {
+                color: #ff5f00;
+                font-size: 18px;
+            }
+
+        .create-order-page .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .create-order-page .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Century Gothic', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+            .create-order-page .btn:active {
+                transform: scale(0.96);
+            }
+
+        .create-order-page .btn-primary {
+            background: #ff5f00;
+            color: white;
+        }
+
+            .create-order-page .btn-primary:hover {
+                background: #e05500;
+            }
+
+        .create-order-page .btn-secondary {
+            background: #f8f9fa;
+            color: #4a5568;
+            border: 1px solid #e5e7eb;
+        }
+
+            .create-order-page .btn-secondary:hover {
+                background: #f1f3f5;
+            }
+
+        .create-order-page .btn-success {
+            background: #059669;
+            color: white;
+        }
+
+            .create-order-page .btn-success:hover {
+                background: #047857;
+            }
+
+        /* Add Supplier Button */
+        .create-order-page .add-supplier-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 2px dashed #e5e7eb;
+            border-radius: 8px;
+            background: transparent;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Century Gothic', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            width: 100%;
+            justify-content: center;
+        }
+
+            .create-order-page .add-supplier-btn:hover {
+                border-color: #ff5f00;
+                color: #ff5f00;
+                background: rgba(255, 95, 0, 0.04);
+            }
+
+            .create-order-page .add-supplier-btn:active {
+                transform: scale(0.96);
+            }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .create-order-page .order-card {
+            padding: 16px;
+        }
+
+        .create-order-page .form-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .create-order-page .form-row-3 {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .create-order-page .form-actions {
+            flex-direction: column;
+        }
+
+            .create-order-page .form-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+        .create-order-page .page-title {
+            font-size: 18px;
+        }
+
+        .create-order-page .supplier-item-card {
+            padding: 12px;
+        }
+
+        .create-order-page .summary-section {
+            padding: 12px 14px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .create-order-page .order-card {
+            padding: 12px;
+        }
+
+        .create-order-page .page-title {
+            font-size: 16px;
+        }
+
+        .create-order-page .page-subtitle {
+            font-size: 11px;
+        }
+
+        .create-order-page .form-control {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+
+        .create-order-page .btn {
+            font-size: 12px;
+            padding: 8px 16px;
+        }
+    }
+
+    /* Toast notification override for this page */
+    .create-order-page .toast-container {
+        position: fixed;
+        top: 80px;
+        right: 16px;
+        z-index: 9999;
+        max-width: 360px;
+    }
+
+    .create-order-page .toast {
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 12px 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        border: 1px solid #f0f0f0;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideIn 0.3s ease;
+    }
+
+    @@keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .create-order-page .toast-success {
+        border-left: 4px solid #059669;
+    }
+
+        .create-order-page .toast-success .toast-icon {
+            color: #059669;
+            font-size: 18px;
+        }
+
+    .create-order-page .toast-error {
+        border-left: 4px solid #dc2626;
+    }
+
+        .create-order-page .toast-error .toast-icon {
+            color: #dc2626;
+            font-size: 18px;
+        }
+
+    .create-order-page .toast-content {
+        flex: 1;
+    }
+
+    .create-order-page .toast-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1a1a1a;
+        font-family: 'Century Gothic', sans-serif;
+    }
+
+    .create-order-page .toast-message {
+        font-size: 11px;
+        color: #6b7280;
+        font-family: 'Century Gothic', sans-serif;
+    }
+
+    .create-order-page .toast-close {
+        background: none;
+        border: none;
+        color: #9aa0a6;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 4px;
+    }
+</style>
+
+<div class="create-order-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="bi bi-plus-circle" style="color: #ff5f00;"></i>
+            Create Purchase Order
+        </h1>
+        <p class="page-subtitle">Create a purchase bundle from multiple suppliers and request financing</p>
     </div>
+
+    @using (Html.BeginForm("CreateRequest", "Merchant", FormMethod.Post, new { id = "createOrderForm" }))
+    {
+        <!-- Credit Limit Info -->
+        <div class="order-card" style="background: #f8f9fa; border-color: #e5e7eb;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-gray-500 font-medium uppercase tracking-wider">Available Credit</span>
+                    <p class="text-lg font-bold" style="color: #ff5f00; margin: 2px 0 0 0;">
+                        KES @string.Format("{0:N0}", merchant?.CreditLimit?.AvailableCredit ?? 350000)
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 font-medium uppercase tracking-wider">Credit Limit</span>
+                    <p class="text-sm font-bold text-gray-800" style="margin: 2px 0 0 0;">
+                        KES @string.Format("{0:N0}", merchant?.CreditLimit?.TotalCreditLimit ?? 500000)
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 font-medium uppercase tracking-wider">Used</span>
+                    <p class="text-sm font-bold" style="color: #d97706; margin: 2px 0 0 0;">
+                        KES @string.Format("{0:N0}", merchant?.CreditLimit?.UsedCredit ?? 0)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supplier Items -->
+        <div id="supplierItems">
+            <!-- Supplier 1 -->
+            <div class="supplier-item-card" data-index="0">
+                <div class="supplier-header">
+                    <span class="supplier-number"><i class="bi bi-box-seam"></i> Supplier #1</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Select Supplier <span class="required">*</span></label>
+                        <select name="supplier1Id" class="form-control" required>
+                            <option value="">Select a supplier...</option>
+                            @foreach (var s in suppliers)
+                            {
+                                <option value="@s.Id">@(s.User != null ? s.User.BusinessName : s.SupplierCode) - @s.BusinessCategory</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount (KES) <span class="required">*</span></label>
+                        <input type="number" name="amount1" class="form-control amount-input" placeholder="0.00" value="300000" min="1" step="1" required oninput="updateTotals()" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Item Description <span class="required">*</span></label>
+                    <input type="text" name="desc1" class="form-control" placeholder="e.g., Hybrid Maize Seed - 1,000 Bags" value="Hybrid Maize Seed - 1,000 Bags" required />
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="qty1" class="form-control form-control-sm" placeholder="0" value="1000" min="1" oninput="updateTotals()" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unit Price (KES)</label>
+                        <input type="number" name="unitPrice1" class="form-control form-control-sm unit-price-input" placeholder="0.00" value="300" min="0.01" step="0.01" oninput="updateTotals()" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subtotal</label>
+                        <input type="text" class="form-control form-control-sm subtotal-display" value="KES 300,000" readonly style="background: #f1f3f5; font-weight: 600;" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supplier 2 -->
+            <div class="supplier-item-card" data-index="1">
+                <div class="supplier-header">
+                    <span class="supplier-number"><i class="bi bi-box-seam"></i> Supplier #2</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Select Supplier <span class="required">*</span></label>
+                        <select name="supplier2Id" class="form-control" required>
+                            <option value="">Select a supplier...</option>
+                            @foreach (var s in suppliers)
+                            {
+                                <option value="@s.Id" selected="@(s == suppliers.LastOrDefault())">@(s.User != null ? s.User.BusinessName : s.SupplierCode) - @s.BusinessCategory</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount (KES) <span class="required">*</span></label>
+                        <input type="number" name="amount2" class="form-control amount-input" placeholder="0.00" value="200000" min="1" step="1" required oninput="updateTotals()" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Item Description <span class="required">*</span></label>
+                    <input type="text" name="desc2" class="form-control" placeholder="e.g., CAN Fertilizer - 500 Bags" value="CAN Fertilizer - 500 Bags" required />
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="qty2" class="form-control form-control-sm" placeholder="0" value="500" min="1" oninput="updateTotals()" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unit Price (KES)</label>
+                        <input type="number" name="unitPrice2" class="form-control form-control-sm unit-price-input" placeholder="0.00" value="400" min="0.01" step="0.01" oninput="updateTotals()" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subtotal</label>
+                        <input type="text" class="form-control form-control-sm subtotal-display" value="KES 200,000" readonly style="background: #f1f3f5; font-weight: 600;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add More Supplier Button -->
+        <button type="button" class="add-supplier-btn" onclick="addSupplier()">
+            <i class="bi bi-plus-circle"></i> Add Another Supplier
+        </button>
+
+        <!-- Order Summary -->
+        <div class="order-card" style="margin-top: 16px;">
+            <h4 class="card-title" style="margin-bottom: 12px;">
+                <i class="bi bi-receipt" style="color: #ff5f00;"></i>
+                Order Summary
+            </h4>
+            <div class="summary-section">
+                <div class="summary-row">
+                    <span class="label">Number of Suppliers</span>
+                    <span class="value" id="supplierCount">2</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Total Order Amount</span>
+                    <span class="value" id="totalAmount">KES 500,000</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="label">Total to Finance</span>
+                    <span class="value" id="totalFinance">KES 500,000</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="@Url.Action("Index", "Merchant")" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <i class="bi bi-send"></i> Submit for Supplier Approval
+            </button>
+        </div>
+    }
 </div>
+
+<script>
+    // Store supplier counter
+    let supplierCounter = 2;
+
+    function addSupplier() {
+        supplierCounter++;
+        const container = document.getElementById('supplierItems');
+        const index = supplierCounter - 1;
+
+        // Get first supplier select options
+        const firstSelect = document.querySelector('select[name="supplier1Id"]');
+        const options = firstSelect.innerHTML;
+
+        const supplierHtml = `
+            <div class="supplier-item-card" data-index="${index}">
+                <div class="supplier-header">
+                    <span class="supplier-number"><i class="bi bi-box-seam"></i> Supplier #${supplierCounter}</span>
+                    <button type="button" class="remove-btn" onclick="removeSupplier(this)" title="Remove supplier">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Select Supplier <span class="required">*</span></label>
+                        <select name="supplier${supplierCounter}Id" class="form-control" required>
+                            ${options}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount (KES) <span class="required">*</span></label>
+                        <input type="number" name="amount${supplierCounter}" class="form-control amount-input" placeholder="0.00" value="100000" min="1" step="1" required oninput="updateTotals()" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Item Description <span class="required">*</span></label>
+                    <input type="text" name="desc${supplierCounter}" class="form-control" placeholder="e.g., Product description" required />
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="qty${supplierCounter}" class="form-control form-control-sm" placeholder="0" value="1" min="1" oninput="updateTotals()" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unit Price (KES)</label>
+                        <input type="number" name="unitPrice${supplierCounter}" class="form-control form-control-sm unit-price-input" placeholder="0.00" value="100000" min="0.01" step="0.01" oninput="updateTotals()" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subtotal</label>
+                        <input type="text" class="form-control form-control-sm subtotal-display" value="KES 100,000" readonly style="background: #f1f3f5; font-weight: 600;" />
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.insertAdjacentHTML('beforeend', supplierHtml);
+        updateTotals();
+    }
+
+    function removeSupplier(btn) {
+        const card = btn.closest('.supplier-item-card');
+        if (document.querySelectorAll('.supplier-item-card').length <= 1) {
+            showToast('Cannot remove', 'You need at least one supplier', 'error');
+            return;
+        }
+        card.remove();
+        // Renumber remaining suppliers
+        renumberSuppliers();
+        updateTotals();
+    }
+
+    function renumberSuppliers() {
+        const cards = document.querySelectorAll('.supplier-item-card');
+        cards.forEach((card, index) => {
+            const number = index + 1;
+            const header = card.querySelector('.supplier-number');
+            if (header) {
+                header.innerHTML = `<i class="bi bi-box-seam"></i> Supplier #${number}`;
+            }
+            // Update all input names
+            const inputs = card.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                const name = input.getAttribute('name');
+                if (name) {
+                    // Replace supplier number in name
+                    const newName = name.replace(/\d+/, number);
+                    input.setAttribute('name', newName);
+                }
+            });
+            card.dataset.index = index;
+        });
+        supplierCounter = cards.length;
+    }
+
+    function updateTotals() {
+        const amountInputs = document.querySelectorAll('.amount-input');
+        const subtotalDisplays = document.querySelectorAll('.subtotal-display');
+        let total = 0;
+
+        // Update subtotals from amount inputs
+        amountInputs.forEach((input, index) => {
+            const val = parseFloat(input.value) || 0;
+            total += val;
+            if (subtotalDisplays[index]) {
+                subtotalDisplays[index].value = 'KES ' + val.toLocaleString();
+            }
+        });
+
+        // Update summary
+        const supplierCount = document.querySelectorAll('.supplier-item-card').length;
+        document.getElementById('supplierCount').textContent = supplierCount;
+        document.getElementById('totalAmount').textContent = 'KES ' + total.toLocaleString();
+        document.getElementById('totalFinance').textContent = 'KES ' + total.toLocaleString();
+    }
+
+    // Toast notification function
+    function showToast(title, message, type = 'success') {
+        const container = document.querySelector('.create-order-page');
+        const existing = container.querySelector('.toast-container');
+        if (existing) existing.remove();
+
+        const toastContainer = document.createElement('div');
+        toastContainer.className = 'toast-container';
+
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `
+            <div class="toast-icon"><i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'}"></i></div>
+            <div class="toast-content">
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" onclick="this.closest('.toast-container').remove()"><i class="bi bi-x"></i></button>
+        `;
+
+        toastContainer.appendChild(toast);
+        container.appendChild(toastContainer);
+
+        setTimeout(() => {
+            if (toastContainer.parentNode) {
+                toastContainer.remove();
+            }
+        }, 5000);
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateTotals();
+
+        // Form validation before submit
+        document.getElementById('createOrderForm').addEventListener('submit', function(e) {
+            const amountInputs = document.querySelectorAll('.amount-input');
+            let total = 0;
+            amountInputs.forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+
+            if (total <= 0) {
+                e.preventDefault();
+                showToast('Invalid Amount', 'Please enter a valid amount for each supplier', 'error');
+                return false;
+            }
+
+            // Check if credit limit is sufficient
+            const availableCredit = @(merchant?.CreditLimit?.AvailableCredit ?? 350000);
+            if (total > availableCredit) {
+                e.preventDefault();
+                showToast('Insufficient Credit', `You need KES ${total.toLocaleString()} but only have KES ${availableCredit.toLocaleString()} available`, 'error');
+                return false;
+            }
+
+            return true;
+        });
+    });
+
+    // Make functions globally accessible
+    window.addSupplier = addSupplier;
+    window.removeSupplier = removeSupplier;
+    window.updateTotals = updateTotals;
+    window.renumberSuppliers = renumberSuppliers;
+    window.showToast = showToast;
+</script>

@@ -17,7 +17,8 @@ namespace LoopFlow.Models
 
         public DbSet<User> DomainUsers { get; set; }
         public DbSet<LoopAccount> LoopAccounts { get; set; }
-        public DbSet<Buyer> Buyers { get; set; }
+        public DbSet<Merchant> Merchants { get; set; }
+
         public DbSet<Supplier> Suppliers { get; set; }
         public DbSet<CreditLimit> CreditLimits { get; set; }
         public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
@@ -41,15 +42,15 @@ namespace LoopFlow.Models
 
             // Configure explicit foreign key relationships for EF6
             modelBuilder.Entity<CreditLimit>()
-                .HasRequired(c => c.Buyer)
-                .WithMany()
-                .HasForeignKey(c => c.BuyerId)
+                .HasRequired(c => c.Merchant)
+                .WithMany() // Fixed: CreditLimit is a single object, not a collection
+                .HasForeignKey(c => c.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<SweepConfiguration>()
-                .HasRequired(s => s.Buyer)
+                .HasRequired(s => s.Merchant)
                 .WithMany()
-                .HasForeignKey(s => s.BuyerId)
+                .HasForeignKey(s => s.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<LoopAccount>()
@@ -58,7 +59,7 @@ namespace LoopFlow.Models
                 .HasForeignKey(l => l.UserId)
                 .WillCascadeOnDelete(false);
 
-            modelBuilder.Entity<Buyer>()
+            modelBuilder.Entity<Merchant>()
                 .HasRequired(b => b.User)
                 .WithMany()
                 .HasForeignKey(b => b.UserId)
@@ -89,21 +90,21 @@ namespace LoopFlow.Models
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<FinancingRequest>()
-                .HasRequired(fr => fr.Buyer)
+                .HasRequired(fr => fr.Merchant)
                 .WithMany(b => b.FinancingRequests)
-                .HasForeignKey(fr => fr.BuyerId)
+                .HasForeignKey(fr => fr.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<LoanTransaction>()
-                .HasRequired(lt => lt.Buyer)
+                .HasRequired(lt => lt.Merchant)
                 .WithMany(b => b.LoanTransactions)
-                .HasForeignKey(lt => lt.BuyerId)
+                .HasForeignKey(lt => lt.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<SweepHistory>()
-                .HasRequired(sh => sh.Buyer)
+                .HasRequired(sh => sh.Merchant)
                 .WithMany()
-                .HasForeignKey(sh => sh.BuyerId)
+                .HasForeignKey(sh => sh.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<TrustChainRecord>()
@@ -113,21 +114,21 @@ namespace LoopFlow.Models
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<CashFlowForecast>()
-                .HasRequired(c => c.Buyer)
+                .HasRequired(c => c.Merchant)
                 .WithMany()
-                .HasForeignKey(c => c.BuyerId)
+                .HasForeignKey(c => c.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<InvestmentRecommendation>()
-                .HasRequired(i => i.Buyer)
+                .HasRequired(i => i.Merchant)
                 .WithMany()
-                .HasForeignKey(i => i.BuyerId)
+                .HasForeignKey(i => i.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<DelinquencyMonitoring>()
-                .HasRequired(d => d.Buyer)
+                .HasRequired(d => d.Merchant)
                 .WithMany()
-                .HasForeignKey(d => d.BuyerId)
+                .HasForeignKey(d => d.MerchantId)
                 .WillCascadeOnDelete(false);
 
             modelBuilder.Entity<AuditLog>()

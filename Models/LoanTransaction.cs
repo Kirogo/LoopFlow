@@ -17,10 +17,10 @@ namespace LoopFlow.Models
         [ForeignKey("OrderId")]
         public virtual PurchaseOrder Order { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; } // Changed from Buyer
 
         [Required]
         [StringLength(50)]

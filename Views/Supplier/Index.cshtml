@@ -384,7 +384,7 @@
                                 </div>
                                 <div class="request-content">
                                     <p class="request-title">Order #@(req.Order != null ? req.Order.OrderNumber : "")</p>
-                                    <p class="request-meta">Buyer: @(req.Buyer != null && req.Buyer.User != null ? req.Buyer.User.FullName : "")</p>
+                                    <p class="request-meta">Merchant: @(req.Merchant != null && req.Merchant.User != null ? req.Merchant.User.FullName : "")</p>
                                     <p class="request-meta">Amount: KES @string.Format("{0:N0}", req.TotalAmount)</p>
                                     @if (req.Order != null && req.Order.SupplierSplits != null)
                                     {

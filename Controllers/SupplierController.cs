@@ -18,8 +18,8 @@ namespace LoopFlow.Controllers
             var pendingRequests = await _db.FinancingRequests
                 .Include(r => r.Order)
                 .Include(r => r.Order.SupplierSplits)
-                .Include(r => r.Buyer)
-                .Include(r => r.Buyer.User)
+                .Include(r => r.Merchant) // Renamed from Buyer
+                .Include(r => r.Merchant.User) // Renamed from Buyer.User
                 .Where(r => r.Status == "Pending")
                 .ToListAsync();
 

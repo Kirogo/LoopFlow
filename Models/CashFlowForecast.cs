@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LoopFlow.Models
 {
-    // TABLE 18: CashFlowForecasts
     [Table("CashFlowForecasts")]
     public class CashFlowForecast
     {
@@ -12,40 +11,40 @@ namespace LoopFlow.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; }
 
-        public DateTime ForecastDate { get; set; } = DateTime.UtcNow.Date;
-
-        [Column(TypeName = "decimal")]
-        public decimal ProjectedInflow { get; set; }
+        public int DaysForecast { get; set; } = 30;
 
         [Column(TypeName = "decimal")]
-        public decimal ProjectedOutflow { get; set; }
+        public decimal ProjectedIncome { get; set; } // Changed from ProjectedInflow
 
         [Column(TypeName = "decimal")]
-        public decimal NetCashFlow { get; set; }
+        public decimal ProjectedExpenses { get; set; } // Changed from ProjectedOutflow
 
         [Column(TypeName = "decimal")]
         public decimal ProjectedBalance { get; set; }
 
-        public bool IsDeficit { get; set; } = false;
+        [Column(TypeName = "decimal")]
+        public decimal CurrentBalance { get; set; }
 
         [Column(TypeName = "decimal")]
-        public decimal? DeficitAmount { get; set; }
+        public decimal DeficitAmount { get; set; }
 
         [Column(TypeName = "decimal")]
-        public decimal? SurplusAmount { get; set; }
+        public decimal SurplusAmount { get; set; }
 
-        [Column(TypeName = "decimal")]
-        public decimal? ConfidenceLevel { get; set; } = 0.94m;
+        public DateTime ForecastDate { get; set; } = DateTime.UtcNow;
 
         [Required]
-        [StringLength(20)]
-        public string PeriodType { get; set; } = "30Day";
+        [StringLength(50)]
+        public string Status { get; set; } = "Active";
+
+        public string Notes { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 }

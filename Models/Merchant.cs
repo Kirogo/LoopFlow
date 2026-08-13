@@ -20,7 +20,7 @@ namespace LoopFlow.Models
 
         [Required]
         [StringLength(50)]
-        public string BuyerCode { get; set; }
+        public string MerchantCode { get; set; }
 
         [StringLength(100)]
         public string BusinessCategory { get; set; }

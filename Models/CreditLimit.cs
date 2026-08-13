@@ -12,10 +12,10 @@ namespace LoopFlow.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        public int BuyerId { get; set; }
+        public int MerchantId { get; set; } // Changed from BuyerId
 
-        [ForeignKey("BuyerId")]
-        public virtual Buyer Buyer { get; set; }
+        [ForeignKey("MerchantId")]
+        public virtual Merchant Merchant { get; set; } // Changed from Buyer
 
         [Column(TypeName = "decimal")]
         public decimal TotalCreditLimit { get; set; } = 500000.00m;
