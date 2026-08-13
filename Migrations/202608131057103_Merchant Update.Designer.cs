@@ -7,13 +7,13 @@ namespace LoopFlow.Migrations
     using System.Resources;
     
     [GeneratedCode("EntityFramework.Migrations", "6.5.1")]
-    public sealed partial class InitialCreate : IMigrationMetadata
+    public sealed partial class MerchantUpdate : IMigrationMetadata
     {
-        private readonly ResourceManager Resources = new ResourceManager(typeof(InitialCreate));
+        private readonly ResourceManager Resources = new ResourceManager(typeof(MerchantUpdate));
         
         string IMigrationMetadata.Id
         {
-            get { return "202608130054119_InitialCreate"; }
+            get { return "202608131057103_Merchant Update"; }
         }
         
         string IMigrationMetadata.Source

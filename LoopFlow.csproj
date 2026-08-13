@@ -177,9 +177,9 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="Migrations\202608130054119_InitialCreate.cs" />
-    <Compile Include="Migrations\202608130054119_InitialCreate.Designer.cs">
-      <DependentUpon>202608130054119_InitialCreate.cs</DependentUpon>
+    <Compile Include="Migrations\202608131057103_Merchant Update.cs" />
+    <Compile Include="Migrations\202608131057103_Merchant Update.Designer.cs">
+      <DependentUpon>202608131057103_Merchant Update.cs</DependentUpon>
     </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\AccountViewModels.cs" />
@@ -293,6 +293,7 @@
     <Content Include="Views\Financier\TrustChain.cshtml" />
     <Content Include="Views\Shared\_Layout_Financier.cshtml" />
     <Content Include="Views\Shared\_Layout_Supplier.cshtml" />
+    <Content Include="Views\Merchant\Error.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -325,8 +326,8 @@
     <Content Include="Scripts\jquery-3.7.0.min.map" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Migrations\202608130054119_InitialCreate.resx">
-      <DependentUpon>202608130054119_InitialCreate.cs</DependentUpon>
+    <EmbeddedResource Include="Migrations\202608131057103_Merchant Update.resx">
+      <DependentUpon>202608131057103_Merchant Update.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>

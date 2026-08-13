@@ -3,7 +3,7 @@
     using System;
     using System.Data.Entity.Migrations;
     
-    public partial class InitialCreate : DbMigration
+    public partial class MerchantUpdate : DbMigration
     {
         public override void Up()
         {
@@ -47,25 +47,48 @@
                         LastLoginAt = c.DateTime(),
                         RefreshToken = c.String(),
                         RefreshTokenExpiry = c.DateTime(),
-                        BuyerProfile_Id = c.Int(),
                         LoopAccount_Id = c.Int(),
+                        MerchantProfile_Id = c.Int(),
                         SupplierProfile_Id = c.Int(),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerProfile_Id)
                 .ForeignKey("dbo.LoopAccounts", t => t.LoopAccount_Id)
+                .ForeignKey("dbo.Merchant", t => t.MerchantProfile_Id)
                 .ForeignKey("dbo.Suppliers", t => t.SupplierProfile_Id)
-                .Index(t => t.BuyerProfile_Id)
                 .Index(t => t.LoopAccount_Id)
+                .Index(t => t.MerchantProfile_Id)
                 .Index(t => t.SupplierProfile_Id);
             
             CreateTable(
-                "dbo.Buyers",
+                "dbo.LoopAccounts",
                 c => new
                     {
                         Id = c.Int(nullable: false, identity: true),
                         UserId = c.Int(nullable: false),
-                        BuyerCode = c.String(nullable: false, maxLength: 50),
+                        LoopAccountId = c.String(maxLength: 255),
+                        LoopWalletId = c.String(maxLength: 255),
+                        WalletNumber = c.String(maxLength: 50),
+                        AccountNumber = c.String(maxLength: 50),
+                        LoopCustomerCode = c.String(maxLength: 100),
+                        IsWalletCreated = c.Boolean(nullable: false),
+                        IsAccountLinked = c.Boolean(nullable: false),
+                        WalletBalance = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        AccountBalance = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        CreatedAt = c.DateTime(nullable: false),
+                        UpdatedAt = c.DateTime(nullable: false),
+                        LastBalanceCheck = c.DateTime(),
+                    })
+                .PrimaryKey(t => t.Id)
+                .ForeignKey("dbo.Users", t => t.UserId)
+                .Index(t => t.UserId);
+            
+            CreateTable(
+                "dbo.Merchant",
+                c => new
+                    {
+                        Id = c.Int(nullable: false, identity: true),
+                        UserId = c.Int(nullable: false),
+                        MerchantCode = c.String(nullable: false, maxLength: 50),
                         BusinessCategory = c.String(maxLength: 100),
                         YearsInBusiness = c.Int(),
                         AverageMonthlySpend = c.Decimal(precision: 18, scale: 2),
@@ -90,7 +113,7 @@
                 c => new
                     {
                         Id = c.Int(nullable: false, identity: true),
-                        BuyerId = c.Int(nullable: false),
+                        MerchantId = c.Int(nullable: false),
                         TotalCreditLimit = c.Decimal(nullable: false, precision: 18, scale: 2),
                         UsedCredit = c.Decimal(nullable: false, precision: 18, scale: 2),
                         AvailableCredit = c.Decimal(nullable: false, precision: 18, scale: 2),
@@ -106,8 +129,8 @@
                         UpdatedAt = c.DateTime(nullable: false),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
-                .Index(t => t.BuyerId);
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
+                .Index(t => t.MerchantId);
             
             CreateTable(
                 "dbo.FinancingRequests",
@@ -115,7 +138,7 @@
                     {
                         Id = c.Int(nullable: false, identity: true),
                         OrderId = c.Int(nullable: false),
-                        BuyerId = c.Int(nullable: false),
+                        MerchantId = c.Int(nullable: false),
                         TotalAmount = c.Decimal(nullable: false, precision: 18, scale: 2),
                         CreditLimitAtRequest = c.Decimal(nullable: false, precision: 18, scale: 2),
                         RequestDate = c.DateTime(nullable: false),
@@ -129,10 +152,10 @@
                         UpdatedAt = c.DateTime(nullable: false),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
                 .ForeignKey("dbo.PurchaseOrders", t => t.OrderId)
                 .Index(t => t.OrderId)
-                .Index(t => t.BuyerId);
+                .Index(t => t.MerchantId);
             
             CreateTable(
                 "dbo.PurchaseOrders",
@@ -140,7 +163,7 @@
                     {
                         Id = c.Int(nullable: false, identity: true),
                         OrderNumber = c.String(nullable: false, maxLength: 50),
-                        BuyerId = c.Int(nullable: false),
+                        MerchantId = c.Int(nullable: false),
                         TotalAmount = c.Decimal(nullable: false, precision: 18, scale: 2),
                         PaymentMethod = c.String(nullable: false, maxLength: 50),
                         Status = c.String(nullable: false, maxLength: 50),
@@ -150,9 +173,9 @@
                         FinancingRequest_Id = c.Int(),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId, cascadeDelete: true)
                 .ForeignKey("dbo.FinancingRequests", t => t.FinancingRequest_Id)
-                .Index(t => t.BuyerId)
+                .ForeignKey("dbo.Merchant", t => t.MerchantId, cascadeDelete: true)
+                .Index(t => t.MerchantId)
                 .Index(t => t.FinancingRequest_Id);
             
             CreateTable(
@@ -207,7 +230,7 @@
                     {
                         Id = c.Int(nullable: false, identity: true),
                         OrderId = c.Int(),
-                        BuyerId = c.Int(nullable: false),
+                        MerchantId = c.Int(nullable: false),
                         TransactionType = c.String(nullable: false, maxLength: 50),
                         Amount = c.Decimal(nullable: false, precision: 18, scale: 2),
                         PrincipalAmount = c.Decimal(precision: 18, scale: 2),
@@ -225,126 +248,97 @@
                         UpdatedAt = c.DateTime(nullable: false),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
                 .ForeignKey("dbo.PurchaseOrders", t => t.OrderId)
                 .Index(t => t.OrderId)
-                .Index(t => t.BuyerId);
+                .Index(t => t.MerchantId);
             
             CreateTable(
                 "dbo.SweepConfigurations",
                 c => new
                     {
                         Id = c.Int(nullable: false, identity: true),
-                        BuyerId = c.Int(nullable: false),
-                        SweepType = c.String(nullable: false, maxLength: 50),
+                        MerchantId = c.Int(nullable: false),
                         FixedPercentage = c.Decimal(precision: 18, scale: 2),
-                        MinimumBalance = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        Tier1Threshold = c.Decimal(precision: 18, scale: 2),
-                        Tier1Percentage = c.Decimal(precision: 18, scale: 2),
-                        Tier2Threshold = c.Decimal(precision: 18, scale: 2),
-                        Tier2Percentage = c.Decimal(precision: 18, scale: 2),
-                        Tier3Percentage = c.Decimal(precision: 18, scale: 2),
-                        SweepFrequency = c.String(nullable: false, maxLength: 50),
+                        MinimumBalanceThreshold = c.Decimal(precision: 18, scale: 2),
+                        MaximumSweepAmount = c.Decimal(precision: 18, scale: 2),
                         IsActive = c.Boolean(nullable: false),
-                        LastSweepDate = c.DateTime(),
+                        Notes = c.String(),
                         CreatedAt = c.DateTime(nullable: false),
                         UpdatedAt = c.DateTime(nullable: false),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
-                .Index(t => t.BuyerId);
-            
-            CreateTable(
-                "dbo.LoopAccounts",
-                c => new
-                    {
-                        Id = c.Int(nullable: false, identity: true),
-                        UserId = c.Int(nullable: false),
-                        LoopAccountId = c.String(maxLength: 255),
-                        LoopWalletId = c.String(maxLength: 255),
-                        WalletNumber = c.String(maxLength: 50),
-                        AccountNumber = c.String(maxLength: 50),
-                        LoopCustomerCode = c.String(maxLength: 100),
-                        IsWalletCreated = c.Boolean(nullable: false),
-                        IsAccountLinked = c.Boolean(nullable: false),
-                        WalletBalance = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        AccountBalance = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        CreatedAt = c.DateTime(nullable: false),
-                        UpdatedAt = c.DateTime(nullable: false),
-                        LastBalanceCheck = c.DateTime(),
-                    })
-                .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Users", t => t.UserId)
-                .Index(t => t.UserId);
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
+                .Index(t => t.MerchantId);
             
             CreateTable(
                 "dbo.CashFlowForecasts",
                 c => new
                     {
                         Id = c.Int(nullable: false, identity: true),
-                        BuyerId = c.Int(nullable: false),
-                        ForecastDate = c.DateTime(nullable: false),
-                        ProjectedInflow = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        ProjectedOutflow = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        NetCashFlow = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        MerchantId = c.Int(nullable: false),
+                        DaysForecast = c.Int(nullable: false),
+                        ProjectedIncome = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        ProjectedExpenses = c.Decimal(nullable: false, precision: 18, scale: 2),
                         ProjectedBalance = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        IsDeficit = c.Boolean(nullable: false),
-                        DeficitAmount = c.Decimal(precision: 18, scale: 2),
-                        SurplusAmount = c.Decimal(precision: 18, scale: 2),
-                        ConfidenceLevel = c.Decimal(precision: 18, scale: 2),
-                        PeriodType = c.String(nullable: false, maxLength: 20),
-                        CreatedAt = c.DateTime(nullable: false),
-                    })
-                .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
-                .Index(t => t.BuyerId);
-            
-            CreateTable(
-                "dbo.DelinquencyMonitoring",
-                c => new
-                    {
-                        Id = c.Int(nullable: false, identity: true),
-                        BuyerId = c.Int(nullable: false),
-                        LoanTransactionId = c.Int(),
-                        DaysPastDue = c.Int(nullable: false),
-                        DelinquencyStage = c.String(nullable: false, maxLength: 50),
-                        IsNonPerforming = c.Boolean(nullable: false),
-                        LastActionDate = c.DateTime(),
-                        CollectionsNotes = c.String(),
-                        RecoveryStatus = c.String(maxLength: 50),
+                        CurrentBalance = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        DeficitAmount = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        SurplusAmount = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        ForecastDate = c.DateTime(nullable: false),
+                        Status = c.String(nullable: false, maxLength: 50),
+                        Notes = c.String(),
                         CreatedAt = c.DateTime(nullable: false),
                         UpdatedAt = c.DateTime(nullable: false),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
-                .ForeignKey("dbo.LoanTransactions", t => t.LoanTransactionId)
-                .Index(t => t.BuyerId)
-                .Index(t => t.LoanTransactionId);
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
+                .Index(t => t.MerchantId);
+            
+            CreateTable(
+                "dbo.DelinquencyMonitorings",
+                c => new
+                    {
+                        Id = c.Int(nullable: false, identity: true),
+                        MerchantId = c.Int(nullable: false),
+                        DaysOverdue = c.Int(nullable: false),
+                        OutstandingAmount = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        InterestAccrued = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        PenaltyCharges = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        Status = c.String(nullable: false, maxLength: 50),
+                        RiskCategory = c.String(maxLength: 20),
+                        LastPaymentDate = c.DateTime(),
+                        NextFollowUpDate = c.DateTime(),
+                        Notes = c.String(),
+                        CreatedAt = c.DateTime(nullable: false),
+                        UpdatedAt = c.DateTime(nullable: false),
+                    })
+                .PrimaryKey(t => t.Id)
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
+                .Index(t => t.MerchantId);
             
             CreateTable(
                 "dbo.InvestmentRecommendations",
                 c => new
                     {
                         Id = c.Int(nullable: false, identity: true),
-                        BuyerId = c.Int(nullable: false),
-                        ProductType = c.String(nullable: false, maxLength: 50),
-                        ProductName = c.String(nullable: false, maxLength: 255),
-                        Amount = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        Rate = c.Decimal(nullable: false, precision: 18, scale: 2),
-                        Tenor = c.String(nullable: false, maxLength: 50),
-                        Liquidity = c.String(nullable: false, maxLength: 50),
+                        MerchantId = c.Int(nullable: false),
+                        InvestmentType = c.String(nullable: false, maxLength: 50),
+                        ProductName = c.String(maxLength: 100),
+                        RecommendedAmount = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        InterestRate = c.Decimal(nullable: false, precision: 18, scale: 2),
+                        TermDays = c.Int(nullable: false),
+                        Liquidity = c.String(maxLength: 20),
                         RiskLevel = c.String(nullable: false, maxLength: 20),
-                        Explanation = c.String(nullable: false),
-                        Status = c.String(nullable: false, maxLength: 50),
-                        AcceptedDate = c.DateTime(),
-                        RejectedDate = c.DateTime(),
-                        ExpiryDate = c.DateTime(nullable: false),
+                        Status = c.String(maxLength: 50),
+                        RecommendationDate = c.DateTime(),
+                        ExpiryDate = c.DateTime(),
+                        Notes = c.String(),
                         CreatedAt = c.DateTime(nullable: false),
                         UpdatedAt = c.DateTime(nullable: false),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
-                .Index(t => t.BuyerId);
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
+                .Index(t => t.MerchantId);
             
             CreateTable(
                 "dbo.Notifications",
@@ -410,11 +404,11 @@
                 .Index(t => t.OrderId);
             
             CreateTable(
-                "dbo.SweepHistory",
+                "dbo.SweepHistories",
                 c => new
                     {
                         Id = c.Int(nullable: false, identity: true),
-                        BuyerId = c.Int(nullable: false),
+                        MerchantId = c.Int(nullable: false),
                         SweepAmount = c.Decimal(nullable: false, precision: 18, scale: 2),
                         SweepPercentage = c.Decimal(nullable: false, precision: 18, scale: 2),
                         BalanceBefore = c.Decimal(nullable: false, precision: 18, scale: 2),
@@ -423,13 +417,12 @@
                         LoanBalanceAfter = c.Decimal(nullable: false, precision: 18, scale: 2),
                         Status = c.String(nullable: false, maxLength: 50),
                         TransactionReference = c.String(maxLength: 100),
-                        ErrorMessage = c.String(),
                         SweepDate = c.DateTime(nullable: false),
                         CreatedAt = c.DateTime(nullable: false),
                     })
                 .PrimaryKey(t => t.Id)
-                .ForeignKey("dbo.Buyers", t => t.BuyerId)
-                .Index(t => t.BuyerId);
+                .ForeignKey("dbo.Merchant", t => t.MerchantId)
+                .Index(t => t.MerchantId);
             
             CreateTable(
                 "dbo.SystemSettings",
@@ -523,81 +516,78 @@
             DropForeignKey("dbo.AspNetUserClaims", "UserId", "dbo.AspNetUsers");
             DropForeignKey("dbo.TrustChainRecords", "VerifiedBy", "dbo.Users");
             DropForeignKey("dbo.TrustChainRecords", "OrderId", "dbo.PurchaseOrders");
-            DropForeignKey("dbo.SweepHistory", "BuyerId", "dbo.Buyers");
+            DropForeignKey("dbo.SweepHistories", "MerchantId", "dbo.Merchant");
             DropForeignKey("dbo.SettlementBatches", "OrderId", "dbo.PurchaseOrders");
             DropForeignKey("dbo.AspNetUserRoles", "RoleId", "dbo.AspNetRoles");
             DropForeignKey("dbo.Notifications", "UserId", "dbo.Users");
-            DropForeignKey("dbo.InvestmentRecommendations", "BuyerId", "dbo.Buyers");
-            DropForeignKey("dbo.DelinquencyMonitoring", "LoanTransactionId", "dbo.LoanTransactions");
-            DropForeignKey("dbo.DelinquencyMonitoring", "BuyerId", "dbo.Buyers");
-            DropForeignKey("dbo.CashFlowForecasts", "BuyerId", "dbo.Buyers");
+            DropForeignKey("dbo.InvestmentRecommendations", "MerchantId", "dbo.Merchant");
+            DropForeignKey("dbo.DelinquencyMonitorings", "MerchantId", "dbo.Merchant");
+            DropForeignKey("dbo.CashFlowForecasts", "MerchantId", "dbo.Merchant");
             DropForeignKey("dbo.AuditLogs", "UserId", "dbo.Users");
             DropForeignKey("dbo.Users", "SupplierProfile_Id", "dbo.Suppliers");
-            DropForeignKey("dbo.Users", "LoopAccount_Id", "dbo.LoopAccounts");
-            DropForeignKey("dbo.LoopAccounts", "UserId", "dbo.Users");
-            DropForeignKey("dbo.Users", "BuyerProfile_Id", "dbo.Buyers");
-            DropForeignKey("dbo.Buyers", "UserId", "dbo.Users");
-            DropForeignKey("dbo.Buyers", "SweepConfiguration_Id", "dbo.SweepConfigurations");
-            DropForeignKey("dbo.SweepConfigurations", "BuyerId", "dbo.Buyers");
+            DropForeignKey("dbo.Users", "MerchantProfile_Id", "dbo.Merchant");
+            DropForeignKey("dbo.Merchant", "UserId", "dbo.Users");
+            DropForeignKey("dbo.Merchant", "SweepConfiguration_Id", "dbo.SweepConfigurations");
+            DropForeignKey("dbo.SweepConfigurations", "MerchantId", "dbo.Merchant");
             DropForeignKey("dbo.LoanTransactions", "OrderId", "dbo.PurchaseOrders");
-            DropForeignKey("dbo.LoanTransactions", "BuyerId", "dbo.Buyers");
+            DropForeignKey("dbo.LoanTransactions", "MerchantId", "dbo.Merchant");
             DropForeignKey("dbo.FinancingRequests", "OrderId", "dbo.PurchaseOrders");
             DropForeignKey("dbo.SupplierSplits", "SupplierId", "dbo.Suppliers");
             DropForeignKey("dbo.Suppliers", "UserId", "dbo.Users");
             DropForeignKey("dbo.SupplierSplits", "OrderId", "dbo.PurchaseOrders");
+            DropForeignKey("dbo.PurchaseOrders", "MerchantId", "dbo.Merchant");
             DropForeignKey("dbo.PurchaseOrders", "FinancingRequest_Id", "dbo.FinancingRequests");
-            DropForeignKey("dbo.PurchaseOrders", "BuyerId", "dbo.Buyers");
-            DropForeignKey("dbo.FinancingRequests", "BuyerId", "dbo.Buyers");
-            DropForeignKey("dbo.Buyers", "CreditLimit_Id", "dbo.CreditLimits");
-            DropForeignKey("dbo.CreditLimits", "BuyerId", "dbo.Buyers");
+            DropForeignKey("dbo.FinancingRequests", "MerchantId", "dbo.Merchant");
+            DropForeignKey("dbo.Merchant", "CreditLimit_Id", "dbo.CreditLimits");
+            DropForeignKey("dbo.CreditLimits", "MerchantId", "dbo.Merchant");
+            DropForeignKey("dbo.Users", "LoopAccount_Id", "dbo.LoopAccounts");
+            DropForeignKey("dbo.LoopAccounts", "UserId", "dbo.Users");
             DropIndex("dbo.AspNetUserLogins", new[] { "UserId" });
             DropIndex("dbo.AspNetUserClaims", new[] { "UserId" });
             DropIndex("dbo.AspNetUsers", "UserNameIndex");
             DropIndex("dbo.TrustChainRecords", new[] { "VerifiedBy" });
             DropIndex("dbo.TrustChainRecords", new[] { "OrderId" });
-            DropIndex("dbo.SweepHistory", new[] { "BuyerId" });
+            DropIndex("dbo.SweepHistories", new[] { "MerchantId" });
             DropIndex("dbo.SettlementBatches", new[] { "OrderId" });
             DropIndex("dbo.AspNetUserRoles", new[] { "RoleId" });
             DropIndex("dbo.AspNetUserRoles", new[] { "UserId" });
             DropIndex("dbo.AspNetRoles", "RoleNameIndex");
             DropIndex("dbo.Notifications", new[] { "UserId" });
-            DropIndex("dbo.InvestmentRecommendations", new[] { "BuyerId" });
-            DropIndex("dbo.DelinquencyMonitoring", new[] { "LoanTransactionId" });
-            DropIndex("dbo.DelinquencyMonitoring", new[] { "BuyerId" });
-            DropIndex("dbo.CashFlowForecasts", new[] { "BuyerId" });
-            DropIndex("dbo.LoopAccounts", new[] { "UserId" });
-            DropIndex("dbo.SweepConfigurations", new[] { "BuyerId" });
-            DropIndex("dbo.LoanTransactions", new[] { "BuyerId" });
+            DropIndex("dbo.InvestmentRecommendations", new[] { "MerchantId" });
+            DropIndex("dbo.DelinquencyMonitorings", new[] { "MerchantId" });
+            DropIndex("dbo.CashFlowForecasts", new[] { "MerchantId" });
+            DropIndex("dbo.SweepConfigurations", new[] { "MerchantId" });
+            DropIndex("dbo.LoanTransactions", new[] { "MerchantId" });
             DropIndex("dbo.LoanTransactions", new[] { "OrderId" });
             DropIndex("dbo.Suppliers", new[] { "UserId" });
             DropIndex("dbo.SupplierSplits", new[] { "SupplierId" });
             DropIndex("dbo.SupplierSplits", new[] { "OrderId" });
             DropIndex("dbo.PurchaseOrders", new[] { "FinancingRequest_Id" });
-            DropIndex("dbo.PurchaseOrders", new[] { "BuyerId" });
-            DropIndex("dbo.FinancingRequests", new[] { "BuyerId" });
+            DropIndex("dbo.PurchaseOrders", new[] { "MerchantId" });
+            DropIndex("dbo.FinancingRequests", new[] { "MerchantId" });
             DropIndex("dbo.FinancingRequests", new[] { "OrderId" });
-            DropIndex("dbo.CreditLimits", new[] { "BuyerId" });
-            DropIndex("dbo.Buyers", new[] { "SweepConfiguration_Id" });
-            DropIndex("dbo.Buyers", new[] { "CreditLimit_Id" });
-            DropIndex("dbo.Buyers", new[] { "UserId" });
+            DropIndex("dbo.CreditLimits", new[] { "MerchantId" });
+            DropIndex("dbo.Merchant", new[] { "SweepConfiguration_Id" });
+            DropIndex("dbo.Merchant", new[] { "CreditLimit_Id" });
+            DropIndex("dbo.Merchant", new[] { "UserId" });
+            DropIndex("dbo.LoopAccounts", new[] { "UserId" });
             DropIndex("dbo.Users", new[] { "SupplierProfile_Id" });
+            DropIndex("dbo.Users", new[] { "MerchantProfile_Id" });
             DropIndex("dbo.Users", new[] { "LoopAccount_Id" });
-            DropIndex("dbo.Users", new[] { "BuyerProfile_Id" });
             DropIndex("dbo.AuditLogs", new[] { "UserId" });
             DropTable("dbo.AspNetUserLogins");
             DropTable("dbo.AspNetUserClaims");
             DropTable("dbo.AspNetUsers");
             DropTable("dbo.TrustChainRecords");
             DropTable("dbo.SystemSettings");
-            DropTable("dbo.SweepHistory");
+            DropTable("dbo.SweepHistories");
             DropTable("dbo.SettlementBatches");
             DropTable("dbo.AspNetUserRoles");
             DropTable("dbo.AspNetRoles");
             DropTable("dbo.Notifications");
             DropTable("dbo.InvestmentRecommendations");
-            DropTable("dbo.DelinquencyMonitoring");
+            DropTable("dbo.DelinquencyMonitorings");
             DropTable("dbo.CashFlowForecasts");
-            DropTable("dbo.LoopAccounts");
             DropTable("dbo.SweepConfigurations");
             DropTable("dbo.LoanTransactions");
             DropTable("dbo.Suppliers");
@@ -605,7 +595,8 @@
             DropTable("dbo.PurchaseOrders");
             DropTable("dbo.FinancingRequests");
             DropTable("dbo.CreditLimits");
-            DropTable("dbo.Buyers");
+            DropTable("dbo.Merchant");
+            DropTable("dbo.LoopAccounts");
             DropTable("dbo.Users");
             DropTable("dbo.AuditLogs");
         }

@@ -14,9 +14,9 @@ namespace LoopFlow.Services
             _db = db;
         }
 
-        public async Task<CashFlowForecast> GetOrGenerateForecastAsync(int buyerId)
+        public async Task<CashFlowForecast> GetOrGenerateForecastAsync(int merchantId) // Changed from buyerId
         {
-            return await _db.CashFlowForecasts.FirstOrDefaultAsync(c => c.BuyerId == buyerId);
+            return await _db.CashFlowForecasts.FirstOrDefaultAsync(c => c.MerchantId == merchantId); // Changed from BuyerId
         }
     }
 }

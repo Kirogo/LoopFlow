@@ -1,5 +1,5 @@
 ﻿// ============================================
-// LOOP FLOW - Buyer Dashboard Interactions
+// LOOP FLOW - Merchant Dashboard Interactions
 // ============================================
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -57,14 +57,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const slideOverlay = document.getElementById('slideOverlay');
 
     function openSlideMenu() {
-        slideMenu.classList.add('open');
-        slideOverlay.classList.add('active');
+        if (slideMenu) slideMenu.classList.add('open');
+        if (slideOverlay) slideOverlay.classList.add('active');
         document.body.style.overflow = 'hidden';
     }
 
     function closeSlideMenu() {
-        slideMenu.classList.remove('open');
-        slideOverlay.classList.remove('active');
+        if (slideMenu) slideMenu.classList.remove('open');
+        if (slideOverlay) slideOverlay.classList.remove('active');
         document.body.style.overflow = '';
     }
 
@@ -90,169 +90,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // Close menu on menu item click
     document.querySelectorAll('.menu-item').forEach(item => {
         item.addEventListener('click', function (e) {
-            // Don't close if it's the logout button (it has its own action)
             if (!this.classList.contains('text-danger')) {
                 closeSlideMenu();
             }
         });
     });
-
-    // ---------- SWEEP SIMULATOR ----------
-    const sweepTriggerBtn = document.querySelector('.sweep-trigger-btn');
-    const sweepInput = document.querySelector('.sweep-input');
-
-    if (sweepTriggerBtn && sweepInput) {
-        sweepTriggerBtn.addEventListener('click', function () {
-            const amount = parseFloat(sweepInput.value) || 0;
-            if (amount > 0) {
-                const sweepAmount = amount * 0.30; // 30% sweep
-                // Show feedback
-                const originalText = this.innerHTML;
-                this.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M5 13l4 4L19 7"/>
-                    </svg>
-                    Swept KES ${sweepAmount.toLocaleString()}
-                `;
-                this.style.background = '#10b981';
-
-                setTimeout(() => {
-                    this.innerHTML = originalText;
-                    this.style.background = '';
-                }, 3000);
-            } else {
-                // Shake animation for invalid input
-                sweepInput.style.borderColor = '#ef4444';
-                setTimeout(() => {
-                    sweepInput.style.borderColor = '';
-                }, 1000);
-            }
-        });
-
-        // Trigger on Enter key
-        sweepInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                sweepTriggerBtn.click();
-            }
-        });
-    }
-
-    // ---------- CREDIT ACTION BUTTON ----------
-    const creditActionBtn = document.querySelector('.credit-action-btn');
-    if (creditActionBtn) {
-        creditActionBtn.addEventListener('click', function () {
-            // Navigate to forecast tab or show financing modal
-            navigateToTab('forecast');
-        });
-    }
-
-    // ---------- NEW ORDER BUTTON ----------
-    const newOrderBtn = document.querySelector('.new-order-btn');
-    if (newOrderBtn) {
-        newOrderBtn.addEventListener('click', function () {
-            // Navigate to order creation or show modal
-            // For now, just show a toast/alert
-            showToast('Create New Order', 'Order creation form will open here', 'info');
-        });
-    }
-
-    // ---------- FORECAST ACTION BUTTON ----------
-    const forecastActionBtn = document.querySelector('.forecast-action-btn');
-    if (forecastActionBtn) {
-        forecastActionBtn.addEventListener('click', function () {
-            // Navigate to financing request
-            showToast('Financing Request', 'Financing KES 12,500 for inventory gap', 'success');
-        });
-    }
-
-    // ---------- TOAST NOTIFICATION SYSTEM ----------
-    function showToast(title, message, type = 'info') {
-        // Remove existing toast
-        const existingToast = document.querySelector('.toast-notification');
-        if (existingToast) {
-            existingToast.remove();
-        }
-
-        const toast = document.createElement('div');
-        toast.className = `toast-notification toast-${type}`;
-
-        const icons = {
-            success: '✓',
-            error: '✕',
-            warning: '',
-            info: ''
-        };
-
-        toast.innerHTML = `
-            <div class="toast-icon">${icons[type] || ''}</div>
-            <div class="toast-content">
-                <div class="toast-title">${title}</div>
-                <div class="toast-message">${message}</div>
-            </div>
-            <button class="toast-close">×</button>
-            <div class="toast-progress"></div>
-        `;
-
-        document.body.appendChild(toast);
-
-        // Show toast
-        setTimeout(() => {
-            toast.classList.add('show');
-        }, 100);
-
-        // Auto-dismiss after 4 seconds
-        const timeout = setTimeout(() => {
-            dismissToast(toast);
-        }, 4000);
-
-        // Close button
-        const closeBtn = toast.querySelector('.toast-close');
-        closeBtn.addEventListener('click', () => {
-            clearTimeout(timeout);
-            dismissToast(toast);
-        });
-
-        // Pause on hover
-        toast.addEventListener('mouseenter', () => {
-            clearTimeout(timeout);
-        });
-
-        toast.addEventListener('mouseleave', () => {
-            const newTimeout = setTimeout(() => {
-                dismissToast(toast);
-            }, 2000);
-            toast.dataset.timeout = newTimeout;
-        });
-    }
-
-    function dismissToast(toast) {
-        toast.classList.remove('show');
-        setTimeout(() => {
-            toast.remove();
-        }, 300);
-    }
-
-    // Make showToast globally available
-    window.showToast = showToast;
-
-    // ---------- ACTIVE TAB FROM URL HASH ----------
-    // Check if URL has hash and navigate to that tab
-    if (window.location.hash) {
-        const hash = window.location.hash.replace('#', '');
-        if (['home', 'orders', 'forecast', 'profile'].includes(hash)) {
-            navigateToTab(hash);
-        }
-    }
-
-    // Update URL hash when tab changes
-    const originalNavigate = navigateToTab;
-    window.navigateToTab = function (tabName) {
-        originalNavigate(tabName);
-        if (tabName && ['home', 'orders', 'forecast', 'profile'].includes(tabName)) {
-            window.location.hash = tabName;
-        }
-    };
-
 
     // ---------- BALANCE CARD TAP TO TOGGLE ----------
     const balanceCard = document.getElementById('balanceCard');
@@ -260,13 +102,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const balanceAmount = document.getElementById('balanceAmount');
     let showingLoopWallet = false;
 
-    // Store the original values
-    const originalLabel = 'Total Balance';
-    const originalAmount = balanceAmount.textContent;
-    const loopWalletLabel = 'LOOP Wallet Balance';
-    const loopWalletAmount = '142500'; // Use actual wallet balance
+    // Only run if the elements exist
+    if (balanceCard && balanceLabel && balanceAmount) {
+        // Get the wallet balance from data attribute or use the current amount
+        const walletBalance = balanceCard.dataset.walletBalance || balanceAmount.textContent.replace(/,/g, '');
+        const originalAmount = balanceAmount.textContent;
 
-    if (balanceCard) {
         balanceCard.addEventListener('click', function (e) {
             // Don't trigger if clicking on a button inside the card
             if (e.target.closest('.action-btn')) return;
@@ -274,13 +115,12 @@ document.addEventListener('DOMContentLoaded', function () {
             showingLoopWallet = !showingLoopWallet;
 
             if (showingLoopWallet) {
-                balanceLabel.textContent = loopWalletLabel;
-                balanceAmount.textContent = loopWalletAmount;
-                // Update the tap hint
+                balanceLabel.textContent = 'LOOP Wallet Balance';
+                balanceAmount.textContent = walletBalance;
                 const hint = this.querySelector('.tap-hint span');
-                if (hint) hint.textContent = 'Tap to view LOOP Account';
+                if (hint) hint.textContent = 'Tap to view Total Balance';
             } else {
-                balanceLabel.textContent = originalLabel;
+                balanceLabel.textContent = 'Total Balance';
                 balanceAmount.textContent = originalAmount;
                 const hint = this.querySelector('.tap-hint span');
                 if (hint) hint.textContent = 'Tap to view LOOP Wallet';
@@ -376,21 +216,162 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ---------- NAVIGATE TO TAB WITH SUBTAB ----------
-    // Override the navigateToTab function to handle orders tab with default sub-tab
-    const originalNavigateToTab = window.navigateToTab;
-    window.navigateToTab = function (tabName) {
-        originalNavigateToTab(tabName);
+    // ---------- SWEEP SIMULATOR ----------
+    const sweepTriggerBtn = document.querySelector('.sweep-trigger-btn');
+    const sweepInput = document.querySelector('.sweep-input');
 
-        // If navigating to orders tab, ensure orders sub-tab is active
-        if (tabName === 'orders') {
-            const ordersSubTab = document.querySelector('.sub-tab[data-subtab="orders-sub"]');
-            if (ordersSubTab) {
-                ordersSubTab.click();
+    if (sweepTriggerBtn && sweepInput) {
+        sweepTriggerBtn.addEventListener('click', function () {
+            const amount = parseFloat(sweepInput.value) || 0;
+            if (amount > 0) {
+                const sweepAmount = amount * 0.30; // 30% sweep
+                // Show feedback
+                const originalText = this.innerHTML;
+                this.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Swept KES ${sweepAmount.toLocaleString()}
+                `;
+                this.style.background = '#10b981';
+
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.background = '';
+                }, 3000);
+            } else {
+                // Shake animation for invalid input
+                sweepInput.style.borderColor = '#ef4444';
+                setTimeout(() => {
+                    sweepInput.style.borderColor = '';
+                }, 1000);
             }
+        });
+
+        // Trigger on Enter key
+        sweepInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                sweepTriggerBtn.click();
+            }
+        });
+    }
+
+    // ---------- CREDIT ACTION BUTTON ----------
+    const creditActionBtn = document.querySelector('.credit-action-btn');
+    if (creditActionBtn) {
+        creditActionBtn.addEventListener('click', function () {
+            navigateToTab('forecast');
+        });
+    }
+
+    // ---------- NEW ORDER BUTTON ----------
+    const newOrderBtn = document.querySelector('.new-order-btn');
+    if (newOrderBtn) {
+        newOrderBtn.addEventListener('click', function () {
+            // Already has onclick, just prevent double firing
+        });
+    }
+
+    // ---------- FORECAST ACTION BUTTON ----------
+    const forecastActionBtn = document.querySelector('.forecast-action-btn');
+    if (forecastActionBtn) {
+        forecastActionBtn.addEventListener('click', function () {
+            showToast('Financing Request', 'Financing KES 12,500 for inventory gap', 'success');
+        });
+    }
+
+    // ---------- TOAST NOTIFICATION SYSTEM ----------
+    function showToast(title, message, type = 'info') {
+        // Remove existing toast
+        const existingToast = document.querySelector('.toast-notification');
+        if (existingToast) {
+            existingToast.remove();
+        }
+
+        const toast = document.createElement('div');
+        toast.className = `toast-notification toast-${type}`;
+
+        const icons = {
+            success: '✓',
+            error: '✕',
+            warning: '⚠',
+            info: 'ℹ'
+        };
+
+        toast.innerHTML = `
+            <div class="toast-icon">${icons[type] || 'ℹ'}</div>
+            <div class="toast-content">
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close">×</button>
+            <div class="toast-progress"></div>
+        `;
+
+        document.body.appendChild(toast);
+
+        // Show toast
+        setTimeout(() => {
+            toast.classList.add('show');
+        }, 100);
+
+        // Auto-dismiss after 4 seconds
+        const timeout = setTimeout(() => {
+            dismissToast(toast);
+        }, 4000);
+
+        // Close button
+        const closeBtn = toast.querySelector('.toast-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                clearTimeout(timeout);
+                dismissToast(toast);
+            });
+        }
+
+        // Pause on hover
+        toast.addEventListener('mouseenter', () => {
+            clearTimeout(timeout);
+        });
+
+        toast.addEventListener('mouseleave', () => {
+            const newTimeout = setTimeout(() => {
+                dismissToast(toast);
+            }, 2000);
+            toast.dataset.timeout = newTimeout;
+        });
+    }
+
+    function dismissToast(toast) {
+        if (!toast) return;
+        toast.classList.remove('show');
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 300);
+    }
+
+    // Make showToast globally available
+    window.showToast = showToast;
+
+    // ---------- ACTIVE TAB FROM URL HASH ----------
+    // Check if URL has hash and navigate to that tab
+    if (window.location.hash) {
+        const hash = window.location.hash.replace('#', '');
+        if (['home', 'orders', 'forecast', 'profile'].includes(hash)) {
+            navigateToTab(hash);
+        }
+    }
+
+    // Update URL hash when tab changes
+    const originalNavigate = navigateToTab;
+    window.navigateToTab = function (tabName) {
+        originalNavigate(tabName);
+        if (tabName && ['home', 'orders', 'forecast', 'profile'].includes(tabName)) {
+            window.location.hash = tabName;
         }
     };
 
-
-    console.log(' LOOP FLOW Buyer Dashboard initialized');
+    console.log('🚀 LOOP FLOW Merchant Dashboard initialized');
 });

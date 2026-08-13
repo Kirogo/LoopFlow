@@ -12,7 +12,7 @@ namespace LoopFlow.Controllers
 
         public async Task<ActionResult> Index()
         {
-            ViewBag.BuyerCount = await _db.Buyers.CountAsync();
+            ViewBag.MerchantCount = await _db.Merchants.CountAsync(); // Changed from Buyers
             ViewBag.SupplierCount = await _db.Suppliers.CountAsync();
             ViewBag.TotalGMV = await _db.PurchaseOrders.SumAsync(p => (decimal?)p.TotalAmount) ?? 0;
             ViewBag.TotalLoans = await _db.LoanTransactions.Where(l => l.TransactionType == "Disbursement").SumAsync(l => (decimal?)l.Amount) ?? 0;

@@ -24,35 +24,35 @@ namespace LoopFlow.Services
             var req = await _db.FinancingRequests
                 .Include(r => r.Order)
                 .Include(r => r.Order.SupplierSplits)
-                .Include(r => r.Buyer)
-                .Include(r => r.Buyer.CreditLimit)
+                .Include(r => r.Merchant) // Changed from Buyer
+                .Include(r => r.Merchant.CreditLimit) // Changed from Buyer.CreditLimit
                 .FirstOrDefaultAsync(r => r.Id == requestId);
 
-            if (req == null || req.Order == null || req.Buyer == null) return false;
+            if (req == null || req.Order == null || req.Merchant == null) return false;
 
             req.Status = "Approved";
             req.ApprovedDate = DateTime.UtcNow;
             req.ApprovedAmount = req.TotalAmount;
             req.Order.Status = "Funded";
 
-            // Update Buyer Credit Limit
-            if (req.Buyer.CreditLimit != null)
+            // Update Merchant Credit Limit
+            if (req.Merchant.CreditLimit != null)
             {
-                req.Buyer.CreditLimit.UsedCredit += req.TotalAmount;
-                req.Buyer.CreditLimit.AvailableCredit -= req.TotalAmount;
+                req.Merchant.CreditLimit.UsedCredit += req.TotalAmount;
+                req.Merchant.CreditLimit.AvailableCredit -= req.TotalAmount;
             }
 
             // Record Loan Transaction Disbursement
             var loanTxn = new LoanTransaction
             {
                 OrderId = req.OrderId,
-                BuyerId = req.BuyerId,
+                MerchantId = req.MerchantId, // Changed from BuyerId
                 TransactionType = "Disbursement",
                 Amount = req.TotalAmount,
                 PrincipalAmount = req.TotalAmount,
                 FeeAmount = req.TotalAmount * 0.005m,
-                BalanceBefore = req.Buyer.CreditLimit != null ? req.Buyer.CreditLimit.UsedCredit - req.TotalAmount : 0,
-                BalanceAfter = req.Buyer.CreditLimit != null ? req.Buyer.CreditLimit.UsedCredit : req.TotalAmount,
+                BalanceBefore = req.Merchant.CreditLimit != null ? req.Merchant.CreditLimit.UsedCredit - req.TotalAmount : 0,
+                BalanceAfter = req.Merchant.CreditLimit != null ? req.Merchant.CreditLimit.UsedCredit : req.TotalAmount,
                 Status = "Completed",
                 TransactionReference = "TXN-LOOP-LOAN-" + Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper(),
                 Notes = "Disbursed via LOOP Send Money API for multi-supplier bundle."

@@ -16,13 +16,13 @@ namespace LoopFlow.Models
             }
 
             // 1. Seed Demo Users
-            var buyerUser = new User
+            var merchantUser = new User
             {
                 FullName = "Wanjiku Farmer Cooperative",
                 Email = "wanjiku@farmcoop.co.ke",
                 PhoneNumber = "+254712345678",
                 BusinessName = "Rift Valley Agri-Hub",
-                Role = "Buyer",
+                Role = "Merchant", // Changed from "Buyer"
                 PasswordHash = "DemoHash123",
                 Salt = "Salt123",
                 IsActive = true,
@@ -68,21 +68,21 @@ namespace LoopFlow.Models
                 IsVerified = true
             };
 
-            context.DomainUsers.Add(buyerUser);
+            context.DomainUsers.Add(merchantUser);
             context.DomainUsers.Add(supplierUser1);
             context.DomainUsers.Add(supplierUser2);
             context.DomainUsers.Add(bankUser);
             context.SaveChanges();
 
             // 2. Seed Loop Accounts
-            var buyerWallet = new LoopAccount
+            var merchantWallet = new LoopAccount
             {
-                UserId = buyerUser.Id,
-                LoopAccountId = "ACC-LOOP-BUY-001",
-                LoopWalletId = "WLT-LOOP-BUY-001",
+                UserId = merchantUser.Id,
+                LoopAccountId = "ACC-LOOP-MER-001",
+                LoopWalletId = "WLT-LOOP-MER-001",
                 WalletNumber = "2020019988",
                 AccountNumber = "0100987654321",
-                LoopCustomerCode = "CUST-BUYER-88",
+                LoopCustomerCode = "CUST-MERCHANT-88",
                 WalletBalance = 45000.00m,
                 AccountBalance = 120000.00m
             };
@@ -111,16 +111,16 @@ namespace LoopFlow.Models
                 AccountBalance = 1100000.00m
             };
 
-            context.LoopAccounts.Add(buyerWallet);
+            context.LoopAccounts.Add(merchantWallet);
             context.LoopAccounts.Add(sup1Wallet);
             context.LoopAccounts.Add(sup2Wallet);
             context.SaveChanges();
 
-            // 3. Seed Buyer & Supplier Profiles
-            var buyerProfile = new Buyer
+            // 3. Seed Merchant & Supplier Profiles
+            var merchantProfile = new Merchant // Changed from Buyer
             {
-                UserId = buyerUser.Id,
-                BuyerCode = "BUY-001",
+                UserId = merchantUser.Id,
+                MerchantCode = "MER-001", // Changed from BuyerCode
                 BusinessCategory = "Agriculture & Produce",
                 YearsInBusiness = 6,
                 AverageMonthlySpend = 650000.00m,
@@ -155,7 +155,7 @@ namespace LoopFlow.Models
                 TotalSales = 8400000.00m
             };
 
-            context.Buyers.Add(buyerProfile);
+            context.Merchants.Add(merchantProfile); // Changed from context.Buyers
             context.Suppliers.Add(supplier1Profile);
             context.Suppliers.Add(supplier2Profile);
             context.SaveChanges();
@@ -163,7 +163,7 @@ namespace LoopFlow.Models
             // 4. Seed Credit Limit & Sweep Configurations
             var creditLimit = new CreditLimit
             {
-                BuyerId = buyerProfile.Id,
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
                 TotalCreditLimit = 500000.00m,
                 UsedCredit = 150000.00m,
                 AvailableCredit = 350000.00m,
@@ -177,11 +177,10 @@ namespace LoopFlow.Models
 
             var sweepConfig = new SweepConfiguration
             {
-                BuyerId = buyerProfile.Id,
-                SweepType = "Fixed",
-                FixedPercentage = 30.00m,
-                MinimumBalance = 1000.00m,
-                SweepFrequency = "Daily",
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
+                FixedPercentage = 30.00m, // Removed SweepType, MinimumBalance, SweepFrequency
+                MinimumBalanceThreshold = 1000.00m,
+                MaximumSweepAmount = 1000000.00m,
                 IsActive = true
             };
 
@@ -193,7 +192,7 @@ namespace LoopFlow.Models
             var po1 = new PurchaseOrder
             {
                 OrderNumber = "ORD-2026-8801",
-                BuyerId = buyerProfile.Id,
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
                 TotalAmount = 500000.00m,
                 PaymentMethod = "LOOP_BNPL",
                 Status = "Approved",
@@ -240,7 +239,7 @@ namespace LoopFlow.Models
             var finRequest = new FinancingRequest
             {
                 OrderId = po1.Id,
-                BuyerId = buyerProfile.Id,
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
                 TotalAmount = 500000.00m,
                 CreditLimitAtRequest = 500000.00m,
                 Status = "Approved",
@@ -256,7 +255,7 @@ namespace LoopFlow.Models
             var loanDisbursement = new LoanTransaction
             {
                 OrderId = po1.Id,
-                BuyerId = buyerProfile.Id,
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
                 TransactionType = "Disbursement",
                 Amount = 500000.00m,
                 PrincipalAmount = 500000.00m,
@@ -272,7 +271,7 @@ namespace LoopFlow.Models
             var sweepRepayment = new LoanTransaction
             {
                 OrderId = po1.Id,
-                BuyerId = buyerProfile.Id,
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
                 TransactionType = "Sweep",
                 Amount = 150000.00m,
                 PrincipalAmount = 145000.00m,
@@ -290,7 +289,7 @@ namespace LoopFlow.Models
 
             var sweepHist = new SweepHistory
             {
-                BuyerId = buyerProfile.Id,
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
                 SweepAmount = 150000.00m,
                 SweepPercentage = 30.00m,
                 BalanceBefore = 500000.00m,
@@ -319,31 +318,30 @@ namespace LoopFlow.Models
 
             var cashForecast = new CashFlowForecast
             {
-                BuyerId = buyerProfile.Id,
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
                 ForecastDate = DateTime.UtcNow.AddDays(30),
-                ProjectedInflow = 1200000.00m,
-                ProjectedOutflow = 650000.00m,
-                NetCashFlow = 550000.00m,
+                ProjectedIncome = 1200000.00m, // Changed from ProjectedInflow
+                ProjectedExpenses = 650000.00m, // Changed from ProjectedOutflow
                 ProjectedBalance = 900000.00m,
-                IsDeficit = false,
+                DeficitAmount = 0.00m,
                 SurplusAmount = 550000.00m,
-                ConfidenceLevel = 0.96m,
-                PeriodType = "30Day"
+                Status = "Active",
+                Notes = "30-day forecast showing surplus"
             };
 
             var mmfAdvice = new InvestmentRecommendation
             {
-                BuyerId = buyerProfile.Id,
-                ProductType = "MMF",
+                MerchantId = merchantProfile.Id, // Changed from BuyerId
+                InvestmentType = "MMF", // Changed from ProductType
                 ProductName = "NCBA Loop Money Market Fund (Surplus Sweep)",
-                Amount = 250000.00m,
-                Rate = 11.85m,
-                Tenor = "30 days",
+                RecommendedAmount = 250000.00m, // Changed from Amount
+                InterestRate = 11.85m, // Changed from Rate
+                TermDays = 30, // Changed from Tenor
                 Liquidity = "High",
                 RiskLevel = "Low",
-                Explanation = "Your 30-day projected surplus of KES 550,000 allows sweeping KES 250,000 into NCBA MMF to earn ~11.85% p.a. while keeping daily liquidity intact.",
                 Status = "Pending",
-                ExpiryDate = DateTime.UtcNow.AddDays(7)
+                ExpiryDate = DateTime.UtcNow.AddDays(7),
+                Notes = "Your 30-day projected surplus of KES 550,000 allows sweeping KES 250,000 into NCBA MMF to earn ~11.85% p.a. while keeping daily liquidity intact."
             };
 
             context.TrustChainRecords.Add(trustChain);
