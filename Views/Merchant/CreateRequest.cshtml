@@ -1,0 +1,68 @@
+@{
+    ViewBag.Title = "Create B2B Financing Request";
+    var buyer = ViewBag.Buyer as LoopFlow.Models.Buyer;
+    var suppliers = ViewBag.Suppliers as System.Collections.Generic.List<LoopFlow.Models.Supplier> ?? new System.Collections.Generic.List<LoopFlow.Models.Supplier>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-card p-5">
+            <h2 class="fw-bold mb-2"><i class="bi bi-plus-circle text-info me-2"></i> Buyer-Initiated Financing Request</h2>
+            <p class="text-muted mb-4">Create a purchase bundle from multiple suppliers. If your current credit line requires partner approval, this request will be sent in real-time to your suppliers for instant digital sign-off.</p>
+
+            @using (Html.BeginForm("CreateRequest", "Buyer", FormMethod.Post))
+            {
+                <div class="card bg-dark border-secondary p-4 mb-4">
+                    <h5 class="fw-bold text-info mb-3"><i class="bi bi-box-seam me-2"></i> Supplier Item #1</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Select Primary Supplier</label>
+                            <select name="supplier1Id" class="form-select bg-dark text-white border-secondary" required>
+                                @foreach (var s in suppliers)
+                                {
+                                    <option value="@s.Id">@(s.User != null ? s.User.BusinessName : s.SupplierCode) (@s.SupplierCode) - @s.BusinessCategory</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Split Amount (KES)</label>
+                            <input type="number" name="amount1" class="form-control bg-dark text-white border-secondary" value="300000" required />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-muted small">Item Description & Specifications</label>
+                            <input type="text" name="desc1" class="form-control bg-dark text-white border-secondary" value="Hybrid Maize Seed - 1,000 Bags" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-dark border-secondary p-4 mb-4">
+                    <h5 class="fw-bold text-info mb-3"><i class="bi bi-box-seam me-2"></i> Supplier Item #2 (Multi-Party Split)</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Select Secondary Supplier</label>
+                            <select name="supplier2Id" class="form-select bg-dark text-white border-secondary" required>
+                                @foreach (var s in suppliers)
+                                {
+                                    <option value="@s.Id" selected="@(s == suppliers.LastOrDefault())">@(s.User != null ? s.User.BusinessName : s.SupplierCode) (@s.SupplierCode) - @s.BusinessCategory</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Split Amount (KES)</label>
+                            <input type="number" name="amount2" class="form-control bg-dark text-white border-secondary" value="200000" required />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-muted small">Item Description & Specifications</label>
+                            <input type="text" name="desc2" class="form-control bg-dark text-white border-secondary" value="CAN Fertilizer - 500 Bags" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="@Url.Action("Index", "Buyer")" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-loop btn-lg"><i class="bi bi-send me-1"></i> Submit Request for Supplier Approval</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
